@@ -1,0 +1,7 @@
+{
+  "name": "elemental-fists-tests",
+  "private": true,
+  "description": "Robot players and checks. Run npm install here once.",
+  "dependencies": { "three": "0.128.0" },
+  "devDependencies": { "eslint": "^9.0.0", "globals": "^15.0.0" }
+}

@@ -1,0 +1,20 @@
+# installed packages and finished builds: they can be made again
+node_modules/
+out/
+elemental-fists-steam/app/game/
+elemental-fists-steam/app/icon.png
+elemental-fists-steam/app/package.json
+*.zip
+__pycache__/
+tests/shots/
+
+# never in here: keys, passwords and the owner's own files
+.env
+.env.*
+*.pem
+*.key
+*secret*
+night.bin
+dark.js
+m_falcon.*
+m_falcon_*

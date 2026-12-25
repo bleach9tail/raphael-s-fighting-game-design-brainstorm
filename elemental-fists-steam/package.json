@@ -1,0 +1,18 @@
+{
+  "name": "elemental-fists",
+  "productName": "Elemental Fists",
+  "version":"0.2.0",
+  "description": "Train your fists, beat giant mythical bosses, then ride them.",
+  "main": "app/main.js",
+  "private": true,
+  "scripts": {
+    "game": "node build/game.mjs",
+    "win": "node build/pack.mjs win32",
+    "linux": "node build/pack.mjs linux",
+    "start": "npm run game && electron app"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  }
+}
