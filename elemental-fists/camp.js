@@ -65,5 +65,6 @@ function buildCamp({root,W,w,S,gl}){
 // swing, wobble and shake after a hit, and the light version for far away
 function campTick(W,t,dt,x,z){for(const m of W.camp){const s=m.geometry.boundingSphere,f=Math.hypot(s.center.x-x,s.center.z-z)>s.radius+(LOWMEM?6:PHONE?16:30);if(f!==m.isFar){m.isFar=f;m.geometry.setIndex(f?m.geometry.i1:m.geometry.i0)}}
   // a sign steps aside once you stand at the place (the button takes over) and when it is too far to read
-  for(const q of W.stations)if(q.l){const d=Math.hypot(x-q.x,z-q.z),o=smooth(6.2,8.5,d)*(1-smooth(20,27,d));q.l.visible=o>.02;q.l.material.opacity=o}
+  // and when a nearer sign is in front of it
+  {const C=G3.cam.position,L=W.stations.filter(q=>q.l);for(const q of L){q.sd=Math.hypot(C.x-q.x,C.z-q.z);q.sa=Math.atan2(q.x-C.x,q.z-C.z)}for(const q of L){const d=Math.hypot(x-q.x,z-q.z);let o=smooth(6.2,8.5,d)*(1-smooth(20,27,d));for(const r of L)if(r!==q&&r.sd<q.sd&&r.l.visible){const a=Math.abs(Math.atan2(Math.sin(q.sa-r.sa),Math.cos(q.sa-r.sa))),w=2.1/Math.max(q.sd,3)+2.1/Math.max(r.sd,3);o*=smooth(w*.75,w*1.05,a)}q.lo=(q.lo??o)+(o-(q.lo??o))*Math.min(1,dt*7);q.l.visible=q.lo>.02;q.l.material.opacity=q.lo}}
   for(const b of W.boxes){const d=Math.hypot(x-b.x,z-b.z);b.l.visible=d<3.5;if(b.sw){b.sv+=b.sw*[5.5,4.6,1.3][b.kind];b.sw=0}if(!b.s&&!b.sv)continue;for(let k=0;k<2;k++){b.sv+=(-[150,34,900][b.kind]*b.s-[5,1.5,13][b.kind]*b.sv)*dt/2;b.s+=b.sv*dt/2}if(Math.abs(b.s)+Math.abs(b.sv)<.004)b.s=b.sv=0;b.bag.rotation.x=b.kind===1?b.s:-b.s}}

@@ -5,7 +5,7 @@ function makeMap({cv,label,P,W:getW,foes,nodes,next,yaw,tame,time,el}){
   // painted once for each world: hills with light from one side, water, the path, trees and stones
   function paint(W){
     forW=W;const T=W.T,c=document.createElement('canvas');c.width=c.height=SZ;const g=c.getContext('2d'),D=g.createImageData(SZ,SZ),d=D.data,rgb=h=>[h>>16&255,h>>8&255,h&255],mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)],lo=rgb(T.ground),hi=rgb(T.ground2),pa=mix(rgb(T.path),[255,236,196],.45),wa=rgb(T.water[0]),wd=mix(wa,rgb(T.water[1]),.6),s=HALF*2/SZ;
-    for(let j=0;j<SZ;j++)for(let i=0;i<SZ;i++){const X=(i+.5)*s-HALF,Z=(j+.5)*s-HALF,o=(j*SZ+i)*4,h=HW(X,Z);let q;if(h<LIQ)q=mix(wa,wd,clamp((LIQ-h)/3,0,1));else{const sl=clamp((h-HW(X+1.6,Z+1.6))*.42,-1,1);q=mix(lo,hi,clamp(h*.09,0,1));const t=W.trail?W.trail(X,Z)[0]:9;q=mix(q,pa,(1-smooth(1.6,3.4,t))*.85);const m=.62+sl*.42;q=[q[0]*m,q[1]*m,q[2]*m]}
+    for(let j=0;j<SZ;j++)for(let i=0;i<SZ;i++){const X=(i+.5)*s-HALF,Z=(j+.5)*s-HALF,o=(j*SZ+i)*4,h=H(X,Z);let q;if(h<LIQ)q=mix(wa,wd,clamp((LIQ-h)/3,0,1));else{const sl=clamp((h-HW(X+1.6,Z+1.6))*.42,-1,1);q=mix(lo,hi,clamp(h*.09,0,1));const t=W.trail?W.trail(X,Z)[0]:9;q=mix(q,pa,(1-smooth(1.6,3.4,t))*.85);const m=.62+sl*.42;q=[q[0]*m,q[1]*m,q[2]*m]}
       d[o]=q[0];d[o+1]=q[1];d[o+2]=q[2];d[o+3]=255*smooth(200,184,Math.hypot(X,Z))}
     g.putImageData(D,0,0);const leaf=css(T.leaf[0]),rock=css(T.rock);for(const q of W.solid){if(q.r>9)continue;const tree=q.r<1.3;g.globalAlpha=.8;g.fillStyle='#0006';g.beginPath();g.arc((q.x+HALF)/s+.5,(q.z+HALF)/s+.8,Math.max(1.1,q.r/s*(tree?2.1:1)),0,TAU);g.fill();g.fillStyle=tree?leaf:rock;g.beginPath();g.arc((q.x+HALF)/s,(q.z+HALF)/s,Math.max(1,q.r/s*(tree?1.8:.95)),0,TAU);g.fill()}
     img=c}
