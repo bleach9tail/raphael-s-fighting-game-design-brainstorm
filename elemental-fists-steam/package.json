@@ -1,7 +1,7 @@
 {
   "name": "elemental-fists",
   "productName": "Elemental Fists",
-  "version":"0.2.0",
+  "version": "0.3.0",
   "description": "Train your fists, beat giant mythical bosses, then ride them.",
   "main": "app/main.js",
   "private": true,
