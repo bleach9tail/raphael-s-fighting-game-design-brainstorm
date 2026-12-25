@@ -141,7 +141,7 @@ else if(vH.w<.5){float e=abs(vU2.x-.5)*2.,bb=yy*46.-e*9.+vH.z*20.,nt=fract(sin(f
 if(vH.w>.8){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition),T=normalize(q1*dFdx(vU2.y)+q0*dFdy(vU2.y)+1e-5),hv=normalize(sunV+normalize(vViewPosition));vec3 Tt=normalize(q0*dFdy(vU2.x)-q1*dFdx(vU2.x)+normal*(hK-.5)*.5+1e-5);float td=dot(Tt,hv);totalEmissiveRadiance+=(diffuseColor.rgb*.9+.03)*pow(max(0.,1.-td*td),14.)*max(0.,dot(normal,sunV)*.7+.3)*hK*.55+diffuseColor.rgb*max(0.,-dot(normal,sunV))*yy*.35;}`)};M.customProgramCacheKey=()=>'tuft3';return M}
 // whatever comes too close to the camera melts away, so a wing or a tail never blocks your view
 // Every creature material: fades right in front of the camera, and can crumble to dust (dzA: direction and how much, dzC: middle, dzK: colour of the glowing edge).
-const NODUST={dzA:{value:new THREE.Vector4()},dzC:{value:new THREE.Vector3()},dzK:{value:new THREE.Color()}};
+const NODUST={dzA:{value:new THREE.Vector4(0,0,0,0)},dzC:{value:new THREE.Vector3()},dzK:{value:new THREE.Color()}};
 const nearCut=(s,M)=>{Object.assign(s.uniforms,M.userData.dust||NODUST);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 dzP;').replace('#include <project_vertex>','#include <project_vertex>\ndzP=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 dzP;uniform vec4 dzA;uniform vec3 dzC,dzK;float dzN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);

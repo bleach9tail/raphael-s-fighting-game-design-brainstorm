@@ -287,7 +287,7 @@ function beast(d,fine=true){
     // k: 0 whole, 1 gone. w: where the wind blows to
     dust(k,w,hot){const ws=ws0(),R=Math.max(c.R*1.25,c.H*.62)*ws,A=DU.dzA.value,l=.5/R/Math.hypot(w.x,.45,w.z);DU.dzC.value.set(g.position.x,g.position.y+fly*ws+c.H*.45*ws,g.position.z);A.set(-w.x*l,-.45*l,-w.z*l,k<=0?0:k);DU.dzK.value.copy(hot);const s=k<.5;if(s!==shade){shade=s;b.held.forEach(h=>h.o.castShadow=s)}},
     dispose(){all.forEach(q=>q.dispose());mats.forEach(q=>q.dispose())}};
-  const DU={dzA:{value:new THREE.Vector4()},dzC:{value:new THREE.Vector3()},dzK:{value:new THREE.Color()}},dep=dustDepth(DU);let shade=true;
+  const DU={dzA:{value:new THREE.Vector4(0,0,0,0)},dzC:{value:new THREE.Vector3()},dzK:{value:new THREE.Color()}},dep=dustDepth(DU);let shade=true;
   for(const q of mats){q.userData.dust=DU;if(!Object.prototype.hasOwnProperty.call(q,'onBeforeCompile')&&!q.isShaderMaterial){q.onBeforeCompile=s=>nearCut(s,q);q.customProgramCacheKey=()=>'dz'}}
   for(const x of all)for(const s of x.skins)s.M.customDepthMaterial=dep;for(const x of all)for(const s of x.wear||[])s.customDepthMaterial=dep;
   c.live(.001,{speed:0});return c}
