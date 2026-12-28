@@ -1,61 +1,73 @@
 // Villages and towns: places to travel to. Each has houses, people, a fire to rest at, a hunt board and a trader.
 // Monsters stand at the gate until you drive them away. From then on it is a safe place, and you can travel back to it.
-const SITES=[[74,305,18],[112,66,18],[130,176,18],[178,322,25]].map(([d,a,r],i)=>{a*=Math.PI/180;return{x:Math.sin(a)*d,z:Math.cos(a)*d,r,i,h:0,in:0,town:i===3}}),
- PLACES=[['Mossbrook','Fernhollow','Willowmere','Oakenhall'],['Cinderford','Ashwick','Kilnhaven','Emberhold'],['Snowmelt','Pinefrost','Icewick','Winterhall'],['Moonbrook','Cloudrest','Starfall','Thunderhall']];
+const SITES=[[74,305,20],[112,66,20],[130,176,20],[178,322,29]].map(([d,a,r],i)=>{a*=Math.PI/180;return{x:Math.sin(a)*d,z:Math.cos(a)*d,r,i,h:0,in:0,town:i===3}}),
+ PLACES=[['Mossbrook','Fernhollow','Willowmere','Silverspire'],['Cinderford','Ashwick','Kilnhaven','Emberhold'],['Snowmelt','Pinefrost','Icewick','Whitecrown'],['Moonbrook','Cloudrest','Starfall','Starhaven']];
+// the city: its citadel stands on a terrace cut into the mountain behind it. foot = where the stair begins, at = how far back the middle of the terrace is, r = its size, up = how high
+const CITY={foot:-28,at:55,r:17.5,up:6};
 // how strong the monsters are at a spot: boss 1 has its ring close to home and boss 25 far out, and everything around them is as strong as they are
 const RINGS=[];const levelAt=(x,z)=>{if(!RINGS.length)ARENAS.forEach(a=>RINGS.push(Math.hypot(a.x,a.z)));const r=Math.hypot(x,z);if(r<=RINGS[0])return 0;for(let i=1;i<25;i++)if(r<RINGS[i])return i-1+(r-RINGS[i-1])/(RINGS[i]-RINGS[i-1]);return 24};
-// half width, half depth, the way the front looks, the top of the chimney
-const HOUSE={houseb:[2.1,4.93,0,[-.75,7.9,-2.2]],housec:[5.1,2.23,0,[-2.3,9.3,-1.1]],housed:[4.05,3.49,Math.PI,[-2.4,9.7,1]],housee:[3.4,3.39,0,[.3,8.8,-2.9]],tower:[1.6,2.36,0,null],ware:[6.6,4.18,0,null]};
-Object.assign(BLIT,{ware:1.6,houseb:1.2,housec:1.2,housed:1.3,housee:3,tower:1.2,pavil:1.9,well:1.3,board:2.3,cart:2.2,wagon:1.15});
-const PAINT=[0xffffff,0xf4e6d2,0xe2ebf0,0xf6dfd6];
+// the houses: how wide and deep (half), and the circles you cannot walk through [across, along, radius]
+const HOUSE={cot:[5.1,5.1,[[0,0,4.7]]],towerhouse:[4.6,4.4,[[0,0,4.1],[-2.5,-1.6,2]]],longhouse:[4.9,6.4,[[0,-2,4.4],[0,1.8,4.4]]]};
+Object.assign(BLIT,{cart:2.2,wagon:1.15});
 // a house at a spot, its front towards the angle "to"
-function house({W,put,solid},ch,n,x,z,to,tint,s=1){const [hx,hz,fr,ch0]=HOUSE[n],a=to+fr,c=Math.cos(a),q=Math.sin(a),y=H(x,z)-.12,L=Math.max(hx,hz)*s,R=Math.min(hx,hz)*s*1.03,k=Math.max(1,Math.ceil(L/R));
-  put(ch,n,T4(x,y,z,a,s),tint);for(let i=0;i<k;i++){const t=k>1?(i/(k-1)*2-1)*(L-R):0;solid(x+(hx>hz?c:q)*t,z+(hx>hz?-q:c)*t,R)}
-  if(ch0)W.smoke.push([x+(ch0[0]*c+ch0[2]*q)*s,y+ch0[1]*s,z+(-ch0[0]*q+ch0[2]*c)*s]);
+function house({W,w,arc,solid},n,x,z,to,s=1){const c=Math.cos(to),q=Math.sin(to),[,hz,L]=HOUSE[n];arc(n,x,z,to,s,-.08);for(const [u,v,r] of L)solid(x+(u*c+v*q)*s,z+(-u*q+v*c)*s,r*s);
   // light from the door
-  glowAt(x+Math.sin(to)*(hz+1)*s,y+1.6,z+Math.cos(to)*(hz+1)*s,6.5,0xffa24a,.55)}
-const mixHex=(a,b)=>{const p=new THREE.Color(a),q=new THREE.Color(b);return p.multiply(q).getHex()};
-// ---- home: your warriors' camp has grown into a small village. Houses stand around the square, all facing the fire. ----
-function homeVillage({W,w,put,fire,solid,wood}){const K={W,put,solid},L=[[28,'housee',34],[56,'houseb',35.5],[84,'housec',33.5],[113,'housed',34.5],[333,'housec',33.5],[277,'houseb',35.5],[251,'housee',34],[224,'housed',34.5]];
-  L.forEach(([d,n,r],i)=>{const a=d*Math.PI/180;house(K,'home'+(d<180?'e':'w'),n,Math.sin(a)*r,Math.cos(a)*r,a+Math.PI,mixHex(PAINT[(i+w)%4],wood),n==='housee'?1:.94)});
-  const p=(ch,n,d,r,a,t=wood,s=1,dy=0,sr=1)=>{const q=d*Math.PI/180,x=Math.sin(q)*r,z=Math.cos(q)*r;put('home'+ch,n,T4(x,H(x,z)+dy,z,q+a,s),t);if(sr)solid(x,z,sr)};
-  p('e','well',42,27.6,.6,0xffffff,1,-.5,1.25);p('w','cart',264,28.4,1.75,wood,1,0,1.1);p('e','wagon',70,28.8,.2,wood,1,0,1.4);
+  (W.doors=W.doors||[]).push([x+q*(hz+.7)*s,z+c*(hz+.7)*s]);
+  glowAt(x+q*(hz+.8)*s,H(x,z)+1.6,z+c*(hz+.8)*s,6.5,ARCHC[w][5],.6)}
+// the great hall: walls, two towers and a porch you can stand under
+function greatHall({w,arc,solid},x,z,a){const c=Math.cos(a),q=Math.sin(a),S=(u,v,r)=>solid(x+u*c+v*q,z-u*q+v*c,r);arc('greathall',x,z,a,1,-.05);for(const v of[-5,0,4.2])S(0,v,5.5);for(const s of[-1,1]){S(s*6.1,9.3,2);S(s*4,7.4,2);if(w!==1){S(s*2.1,12.5,.4);S(s*2.1,10.2,.4)}}
+  glowAt(x+q*11.5,H(x,z)+2.5,z+c*11.5,12,ARCHC[w][5],.9)}
+// the smith's fire, with smoke from its chimney
+function forgeAt({W,AL,at},G,x,z){AL.push(['forge',at(G,x,z)]);const p=new THREE.Vector3(x,7,z).applyMatrix4(at(G,0,0));W.smoke.push([p.x,p.y,p.z])}
+// the opening of an arch, as a flat shape (the same curves as in tools/arch/kit.py)
+function archShape(w,W,ys,h){const r=W/2,s=new THREE.Shape(),C=[[1.02,.62,.22,.60],0,[1,.5,.52,.82],[1.12,.45,.55,.72]][w];s.moveTo(-r,.05);s.lineTo(r,.05);s.lineTo(r,ys);if(C){s.bezierCurveTo(r*C[0],ys+h*C[1],r*C[2],ys+h*C[3],0,ys+h);s.bezierCurveTo(-r*C[2],ys+h*C[3],-r*C[0],ys+h*C[1],-r,ys)}else for(const [x,y] of[[.8,.46],[.42,1],[-.42,1],[-.8,.46],[-1,0]])s.lineTo(r*x,ys+h*y);return s}
+// ---- home: houses stand around the square, all facing the fire ----
+function homeVillage(K){const{W,put,arc,solid,wood}=K,L=[[28,'cot',34],[57,'towerhouse',34.5],[85,'longhouse',36.6],[114,'cot',34],[333,'towerhouse',34.5],[276,'longhouse',36.6],[248,'cot',34],[221,'towerhouse',34.5]];
+  L.forEach(([d,n,r])=>{const a=d*Math.PI/180;house(K,n,Math.sin(a)*r,Math.cos(a)*r,a+Math.PI)});
+  const p=(ch,n,d,r,a,s,sr)=>{const q=d*Math.PI/180,x=Math.sin(q)*r,z=Math.cos(q)*r;put('home'+ch,n,T4(x,H(x,z),z,q+a,s),wood);solid(x,z,sr)};
+  {const q=42*Math.PI/180,x=Math.sin(q)*27.8,z=Math.cos(q)*27.8;arc('fountain',x,z,q,.9);solid(x,z,1.7)}p('w','cart',262,28.4,1.75,1,1.1);p('e','wagon',71,28.8,.2,1,1.4);
   // people of your village
-  const at=(d,r)=>{const q=d*Math.PI/180;return[Math.sin(q)*r,Math.cos(q)*r]};W.spots[-1]=[{p:at(38,25.4),to:at(42,27.6),act:'watch'},{p:at(262,25.6),to:at(264,28),act:'garden'},{arc:[0,0,28.4,92,128]},{arc:[0,0,28.6,212,248]},{p:at(62,26.2),to:[0,-4],act:'sit'}]}
-// a gate of two trunks and a painted board with the name of the place on it
-function nameGate(W,root,G,name,z){const bm=W.gateM||(W.gateM=detail(mat(0x7c6450,{roughness:.9}),{tex:A.bark2,scale:1.1,color:.9,strength:.02})),c=document.createElement('canvas');c.width=1024;c.height=192;const x=c.getContext('2d'),g=grp(G,0,0,z);
-  const gr=x.createLinearGradient(0,0,0,192);gr.addColorStop(0,'#6b4a2c');gr.addColorStop(.5,'#83603a');gr.addColorStop(1,'#573a21');x.fillStyle=gr;x.fillRect(0,0,1024,192);for(let i=0;i<70;i++){x.strokeStyle=`rgba(${i%2?'30,16,6':'190,140,90'},${.05+.12*Math.random()})`;x.lineWidth=1+Math.random()*3;const y=Math.random()*192;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(300,y+rnd(-9,9),700,y+rnd(-9,9),1024,y);x.stroke()}
-  x.strokeStyle='#e2b566';x.lineWidth=7;x.strokeRect(13,13,998,166);x.font='700 128px "Grenze Gotisch",Grenze,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#1c0f05';x.fillText(name,512,105,900);x.fillStyle='#ffe3a6';x.fillText(name,512,100,900);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;W.junk.push(t);const wood=new THREE.MeshStandardMaterial({map:t,roughness:.8,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.16});
-  for(const s of[-1,1]){add(g,new THREE.CylinderGeometry(.2,.27,5.4,12),bm,s*3.3,2.6,0);const b=add(g,new THREE.CylinderGeometry(.1,.1,1.5,8),bm,s*2.75,4.5,0);b.rotation.z=s*.8}
-  add(g,new THREE.CylinderGeometry(.19,.19,8,12),bm,0,5.15,0).rotation.z=Math.PI/2;add(g,new THREE.BoxGeometry(4.5,.84,.1),wood,0,4.42,.02).material=[bm,bm,bm,bm,wood,wood];for(const s of[-1,1])add(g,new THREE.CylinderGeometry(.03,.03,.36,6),bm,s*1.8,4.98,.02);
-  for(const s of[-1,1]){const p=new THREE.Vector3(s*3.3,0,z).applyMatrix4(G.matrix.compose(G.position,G.quaternion,G.scale));W.solid.push({x:p.x,z:p.z,r:.5})}}
+  const at=(d,r)=>{const q=d*Math.PI/180;return[Math.sin(q)*r,Math.cos(q)*r]};W.spots[-1]=[{p:at(38,25.2),to:at(42,27.8),act:'watch'},{p:at(262,25.6),to:at(264,28),act:'garden'},{arc:[0,0,28.2,92,126]},{arc:[0,0,28.4,212,244]},{p:at(62,26.2),to:[0,-4],act:'sit'}]}
+// the gate of a place, and a stone on each side with its name in letters of light
+function nameGate({W,w,root,arc,solid},G,P,name,z,a){const [X,Z]=P(0,z);arc('gate',X,Z,a,1,-.05);for(const s of[-1,1])solid(...P(s*3.75,z),1.05);
+  const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,1024,256);x.strokeStyle='#777';x.lineWidth=5;x.strokeRect(26,26,972,204);x.lineWidth=2;x.strokeRect(40,40,944,176);x.font='700 132px "Grenze Gotisch",Grenze,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(name,512,136,860);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=ANI;W.junk.push(t);const st=W.tabM||(W.tabM=detail(mat(ARCHC[w][1],{roughness:.6}),{tex:A.g_slab,scale:.8,color:.6,strength:.04})),tx=new THREE.MeshStandardMaterial({color:col(ARCHC[w][0]),roughness:.55,emissiveMap:t,emissive:col(ARCHC[w][7]),emissiveIntensity:1.25});
+  for(const s of[-1,1]){const g=grp(G,s*6.4,0,z+2.9);g.rotation.y=-s*.35;add(g,new THREE.BoxGeometry(3.4,.3,.8),st,0,.05,0);add(g,new THREE.BoxGeometry(3.1,1.15,.34),[st,st,st,st,tx,tx],0,.75,0).rotation.x=-.1;add(g,new THREE.BoxGeometry(3.3,.14,.5),st,0,1.36,-.06);solid(...P(s*6.4,z+2.9),1.5)}}
+// the citadel on its terrace above the city: a grand stair, the keep, tall towers beside it and bridges between them
+function citadel(K,s,P){const{W,w,arc,solid,lamp,AL}=K,y=s.h+CITY.up,a=s.in,piece=(n,x,z,Y,t=0,k=1)=>{const [X,Z]=P(x,z);AL.push([n,new THREE.Matrix4().compose(new THREE.Vector3(X,Y,Z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a+t),new THREE.Vector3(k,1,1))])},S=(x,z,r)=>solid(...P(x,z),r),cz=-CITY.at,gx=(x,z)=>H(...P(x,z));
+  piece('stairs',0,CITY.foot,s.h);for(let i=0;i<8;i++)for(const q of[-1,1])S(q*3.95,CITY.foot-.5-i*1.5,.75);
+  const kz=cz-[0,6,8,0][w];piece('keep',0,kz,y);if(w===1){for(let i=-4;i<=4;i++)S(i*4.6,kz-1,8.2);S(0,kz-1,8.8);for(const q of[-1,1]){S(q*21.5,kz+5,5)}}else S(0,kz,w===2?16.4:10.6);
+  const T=[[-27,cz+9,2],[27,cz+9,2],[-24,cz-17,9],[24,cz-17,9]];for(const [x,z,dy] of T){const Y=Math.max(y+dy,gx(x,z)-3);piece('spire',x,z,Y,Math.PI/8);S(x,z,5);
+    // a bridge from the keep to every tower
+    if(w!==1){const r0=w===2?11:9,r1=4.6,d=Math.hypot(x,z-kz),L=d-r0-r1,m=(r0+L/2)/d;if(L>3)piece('bridge',x*m,kz+(z-kz)*m,y+(w===2?11:16.3),Math.atan2(-(z-kz),x),L/16)}}
+  for(const q of[-1,1])for(const [x,z] of[[11.5,cz+10.5],[5.4,CITY.foot+1.5]]){const [X,Z]=P(q*x,z);lamp('c',X,Z,a+(q>0?Math.PI:0),1.35)}
+  {const [X,Z]=P(0,cz+13);glowAt(X,y+2,Z,16,ARCHC[w][5],1)}}
 // a log to sit on, behind everyone who sits at a fire
 function seats(W,root,i){const bm=W.logM||(W.logM=detail(mat(0x4c443a,{roughness:.95}),{tex:A.bark2,scale:1.6,color:.95,strength:.03})),cut=W.cutM||(W.cutM=mat(0x5e4e38,{roughness:1}));
   for(const q of W.spots[i]||[])if(q.act==='sit'){const a=Math.atan2(q.to[0]-q.p[0],q.to[1]-q.p[1]),x=q.p[0]-Math.sin(a)*.45,z=q.p[1]-Math.cos(a)*.45,m=add(root,new THREE.CylinderGeometry(.235,.25,1.7,18),bm,x,H(x,z)+.21,z);m.material=[bm,cut,cut];m.rotation.set(0,a,Math.PI/2,'YXZ');m.receiveShadow=true;solid1(W,x,z,.7)}}
 const solid1=(W,x,z,r)=>W.solid.push({x,z,r});
 function buildTowns({root,W,w,S}){W.towns=[];W.spots[-1]=W.spots[-1]||[];seats(W,root,-1);
-  for(const s of SITES){const K=placeKit({root,W,w}),{wood,stone,bm,st,put,solid,fire,at,sol,done}=K,i=s.i,ch='t'+i,G=grp(root,s.x,s.h,s.z),R=s.r,open=!!(S.saved||{})[w+':'+i],st0=W.stations.length,D=Math.PI/180;G.rotation.y=s.in;
+  for(const s of SITES){const K=placeKit({root,W,w}),{wood,stone,put,solid,fire,at,sol,done,arc,lamp,AL}=K,i=s.i,ch='t'+i,G=grp(root,s.x,s.h,s.z),R=s.r,open=!!(S.saved||{})[w+':'+i],st0=W.stations.length,D=Math.PI/180;G.rotation.y=s.in;
     const P=(x,z)=>{const c=Math.cos(s.in),q=Math.sin(s.in);return[s.x+x*c+z*q,s.z-x*q+z*c]},pl=(n,x,z,a=0,t=wood,sc=1,dy=0,r=0)=>{const [X,Z]=P(x,z);put(ch,n,T4(X,H(X,Z)+dy,Z,s.in+a,sc),t);if(r)solid(X,Z,r)},fr=(x,z,h=2.2,k=1)=>{const [X,Z]=P(x,z);fire(X,H(X,Z)+h,Z,k,9)};
-    const home=(d,n,front,k,sc=1)=>{const a=d*D,[hx,hz]=HOUSE[n],r=front+hz*sc,[X,Z]=P(Math.sin(a)*r,Math.cos(a)*r);house(K,ch,n,X,Z,s.in+a+Math.PI,mixHex(PAINT[(k+w+i)%4],wood),sc)};
+    const home=(d,n,front)=>{const a=d*D,r=front+HOUSE[n][1],[X,Z]=P(Math.sin(a)*r,Math.cos(a)*r);house(K,n,X,Z,s.in+a+Math.PI)};
     // the fire in the middle: here you rest
     hearth(W,w,root,s.x,s.h-.04,s.z,s.town?2.65:1.95);const b=s.town?2.1:1.6;put(ch,'brazier',T4(s.x,s.h+.22,s.z,0,b,b*.6));solid(s.x,s.z,s.town?1.9:1.4);fire(s.x,s.h+.22+b*.38,s.z,b,s.town?22:17,1.5);W.hearths.push([s.x,s.h+1,s.z,i]);
     const hub=(x,z,n,sub,id,a,y)=>{const [X,Z]=P(x,z),g=K.hub(X,Z,n,sub,id,s.in+a,y);W.stations[W.stations.length-1].site=i;return g};
     hub(0,0,PLACES[w][i],'Rest and travel','rest',0,s.town?5:4.2);
-    const board=(x,z,a)=>{const g=hub(x,z,'Hunt board','Monsters to track down','board',a,3.9);put(ch,'board',at(g,0,-1.5),wood);for(const q of[-1,0,1])sol(g,q*.9,-1.5,.55)};
-    const trade=(x,z,a)=>{const g=hub(x,z,'Trader','Herbs, treats and weapons','trade',a,3.6);put(ch,'stall',at(g,0,-1.9,-Math.PI/2,1),wood);for(const q of[-.7,.7])sol(g,q,-2,.9);W.sellers.push([...P(x,z),s.in+a,i])};
+    const board=(x,z,a)=>{const g=hub(x,z,'Hunt board','Monsters to track down','board',a,3.9);AL.push(['board',at(g,0,-1.5)]);for(const q of[-1,0,1])sol(g,q*.9,-1.5,.55)};
+    const trade=(x,z,a)=>{const g=hub(x,z,'Trader','Herbs, treats and weapons','trade',a,3.6);AL.push(['stall',at(g,0,-1.9)]);for(const q of[-.7,.7])sol(g,q,-2,.9);W.sellers.push([...P(x,z),s.in+a,i])};
     // the gate, with fires and banners beside it
-    const E=R-1.6;G.updateMatrix();nameGate(W,root,G,PLACES[w][i],E);for(const q of[-1,1]){pl('pillar',q*5.1,E+.2,0,stone,1,-.05,.8);fr(q*5.1,E+.2);pl('banner',q*6.9,E-.2,q*.12,0xffffff,1.02);
-      // sharpened logs on both sides of the gate, all around a town
-      for(let k=0;k<(s.town?16:3);k++){const a=q*(s.town?23+k*10.6:33+k*14.2)*D;if(s.town&&q>0&&k>15)break;const f=R+.7,X=Math.sin(a)*f,Z=Math.cos(a)*f;/* where the mountain begins there is no need for a fence */if(Math.abs(H(...P(X,Z))-s.h)>.8)continue;pl('fence',X,Z,a+Math.PI/2+(k%2?Math.PI:0),wood,1,-.2);for(const u of[-1.6,0,1.6])solid(...P(X+Math.cos(a)*u,Z-Math.sin(a)*u),.8)}}
-    if(!s.town){const L=[['houseb','housec','housed','housee','houseb'],['housed','housee','houseb','housec','housee'],['housee','houseb','housec','housed','housec']][i];[64,120,180,240,296].forEach((d,k)=>home(d,L[k],8.6,k));
-      board(-4.7,11.2,.25);trade(5,10.6,Math.PI+.6);pl('well',-5.6,3.1,.5,0xffffff,1,-.5,1.25);pl('cart',5.4,R+5,.35,wood,1,0,1.1);
+    const E=R-1.6;nameGate({W,w,root,arc,solid},G,P,PLACES[w][i],E,s.in);for(const q of[-1,1]){pl('banner',q*5.6,E-.9,q*.12,0xffffff,1.02);
+      // a low wall with small lights on both sides of the gate, all around a city
+      const f=R+.7,st=4.64/f;for(let k=0;k<(s.town?40:5);k++){const a=q*(5.0/f+st*(k+.5));if(Math.abs(a)>(s.town?2.55:9))break;const X=Math.sin(a)*f,Z=Math.cos(a)*f;/* where the mountain begins there is no need for a wall */if(Math.abs(H(...P(X,Z))-s.h)>.8)continue;arc('balus',...P(X,Z),s.in+a,1,-.1,'w'+i);for(const u of[-1.6,0,1.6])solid(...P(X+Math.cos(a)*u,Z-Math.sin(a)*u),.8)}}
+    if(!s.town){const L=[['cot','towerhouse','longhouse','cot','towerhouse'],['towerhouse','cot','longhouse','towerhouse','cot'],['cot','longhouse','towerhouse','longhouse','cot']][i];[62,121,180,239,298].forEach((d,k)=>home(d,L[k],10.4));for(const [x,z,q] of[[-6.6,-5.6,.8],[6.6,-5.6,-.8],[8.4,5.2,-2.2],[-8.6,6.2,2.2]])lamp(ch,...P(x,z),s.in+q,1.1);
+      board(-4.9,12,.25);trade(5.2,11.4,Math.PI+.6);{const [X,Z]=P(-5.8,3.1);arc('fountain',X,Z,0,.85);solid(X,Z,1.6)}pl('cart',7.4,R+5,.35,wood,1,0,1.1);
       W.spots[i]=[{seller:1},{p:P(2.7,1.6),to:[s.x,s.z],act:'warm'},{p:P(-4.3,1.3),to:P(-5.6,3.1),act:'garden'},{arc:[s.x,s.z,7,s.in/D+75,s.in/D+225]},{p:P(-1.6,-2.7),to:[s.x,s.z],act:'sit'}]}
-    else{// the town: a hall with a clock tower, a market roof, watch towers, a smith and a master
-      home(180,'ware',13.4,0,1.08);[[42,'housed'],[74,'housee'],[104,'houseb'],[133,'housec'],[227,'housee'],[256,'housec'],[288,'housed'],[319,'houseb']].forEach(([d,n],k)=>home(d,n,14.6,k));for(const q of[-1,1])home(q*13.5,'tower',R-3.4,q>0?1:0);
-      pl('pavil',-10.2,1.5,Math.PI/2,wood,.82,-.42);for(const q of[-1,1])for(let k=0;k<5;k++)solid(...P(-10.2+q*2.3,1.5+(k-2)*2.1),.3);
-      board(-5.6,15.6,.3);trade(6,15,Math.PI+.55);pl('well',5.2,-5.4,.4,0xffffff,1,-.5,1.25);pl('wagon',5.8,R+6,1.2,wood,1,0,1.5);pl('cart',-7,-9.5,1.1,wood,1,0,1.1);
-      let g=hub(9.4,3.4,'Blacksmith','Buy gear with wins','gear',-Math.PI/2);put(ch,'forge',at(g,-1.2,-2.6,-Math.PI/2,1.02),wood);put(ch,'anvil',at(g,1.35,.35,.5,.95));put(ch,'rack',at(g,2.6,-1.9,Math.PI/2-.4,1.05),wood);sol(g,-1.2,-2.7,1.5);sol(g,1.35,.35,.45);sol(g,2.6,-1.9,1);
+    else{// the city: the citadel above it, a market temple, watch towers, a smith and a master
+      citadel(K,s,P);[[43,'cot'],[73,'towerhouse'],[103,'longhouse'],[134,'cot'],[226,'towerhouse'],[257,'longhouse'],[287,'cot'],[317,'towerhouse']].forEach(([d,n])=>home(d,n,17));for(const q of[-1,1]){const [X,Z]=P(q*8.6,R-4.4);arc('watch',X,Z,s.in);solid(X,Z,2.3);for(const [x,z,u] of[[9,12,-2.4],[12.6,-3,-1.6],[7.4,-14,-.8],[5.2,-22,0]])lamp(ch,...P(q*x,z),s.in+q*u+(q<0?0:0),1.25)}
+      {const [X,Z]=P(-10.4,1.2);arc('pavil',X,Z,s.in);const n=w===1?4:8,r=w===1?4.2:3.25;for(let k=0;k<n;k++){const a=(k+.5)/n*TAU+s.in;solid(X+Math.sin(a)*r,Z+Math.cos(a)*r,w===1?.85:.32)}}
+      board(-5.6,15.6,.3);trade(6,15,Math.PI+.55);{const [X,Z]=P(-6.4,-9.4);arc('fountain',X,Z,0,1.25);solid(X,Z,2.3)}pl('wagon',5.8,R+6,1.2,wood,1,0,1.5);pl('cart',-15.2,-7,1.1,wood,1,0,1.1);
+      let g=hub(9.4,3.4,'Blacksmith','Buy gear with wins','gear',-Math.PI/2);forgeAt(K,g,-1.2,-2.7);put(ch,'anvil',at(g,1.35,.35,.5,.95));put(ch,'rack',at(g,2.6,-1.9,Math.PI/2-.4,1.05),wood);sol(g,-1.2,-2.7,1.5);sol(g,1.35,.35,.45);sol(g,2.6,-1.9,1);
       g=hub(4.6,-10.6,'Master','Learn and power up','master',-.4);put(ch,'banner',at(g,-2,-1.4,.2,.98));put(ch,'banner',at(g,2,-1.4,-.2,.98));
       W.spots[i]=[{seller:1},{p:P(9.3,4.02),to:P(9.05,4.75),act:'hammer',anv:P(9.05,4.75)},{p:P(4.6,-10.6),to:P(2,0),act:'watch'},{arc:[s.x,s.z,6.6,s.in/D+150,s.in/D+330]},{p:P(2.8,2.4),to:[s.x,s.z],act:'sit'}]}
     seats(W,root,i);for(let k=st0;k<W.stations.length;k++)if(!open)W.stations[k].off=1;
@@ -86,7 +98,7 @@ function makeTowns(X){const {P,foes,fx,B,V,HW,BD}=X,S=()=>X.S(),W=()=>X.W(),w=()
     if(!s)return;if(!sg)sg={i:s.i,x:s.x,z:s.z,want:s.town?5:3,n:0,down:0,said:0};
     // they come one after another, so nothing ever stutters
     if(sg.n<sg.want&&X.time()>(sg.t||0)){const k=sg.n,a=s.in+[0,1.25,-1.3,2.4,-2.3][k],r=k?s.r*.42:5.2,q=V(s.x+Math.sin(a)*r,0,s.z+Math.cos(a)*r);W().push(q,1.2);const e=X.mob(q.x,q.z,w()*25+Math.min(24,Math.floor(levelAt(s.x,s.z))+(k?0:1)),!k);sg.t=X.time()+(e?.25:.6);if(e){sg.n++;e.siege=s.i;/* the first village is meant for beginners */if(!k){e.ease=[.6,.8,.9,1.15][s.i];e.max=0;X.fit(e)}e.post={x:s.x,z:s.z,r:s.r-4}}}
-    if(!sg.said&&Math.hypot(P.p.x-s.x,P.p.z-s.z)<s.r+9){sg.said=1;X.UI.place(nm(s.i),'Monsters have taken this '+(s.town?'town':'village')+'. Drive them out!','red')}}
+    if(!sg.said&&Math.hypot(P.p.x-s.x,P.p.z-s.z)<s.r+9){sg.said=1;X.UI.place(nm(s.i),'Monsters have taken this '+(s.town?'city':'village')+'. Drive them out!','red')}}
   function save(i){const s=SITES[i],n=w()*25+Math.floor(levelAt(s.x,s.z)),g=(s.town?14:5)+R(n*.5);S().saved[key(i)]=1;S().rest[w()]=i;sg=null;wins(g);W().cheer=1;X.after(.9,()=>{const T=W().towns[i];if(T&&T.fire)T.fire.light();W().stations.forEach(q=>{if(q.site===i)q.off=0});X.snd('fire',.7,.8);const p=V(s.x,s.h+1.2,s.z);B.flash(p,0xffb060,16,.8);fx.burst(p,X.col(0xffa040),50,7,.3,1.2,2,4);X.UI.place(nm(i),`You saved the ${s.town?'town':'village'}! +${g} wins`,'gold');X.sting('win');X.loot(p,[['star',s.town?5:2],['herb',2],['treat',2]],2.4);if(s.town||i===2)X.dropArm(V(s.x+3,0,s.z+3),newArm(n+3,[0,45,42,13]),1);X.addXp(RULES.mobXp(n)*8);X.heal();cur=i});X.after(6.5,()=>X.tip('town','You can rest at the fire here and travel back any time. The board has monsters to hunt.'));X.store()}
   // ---- hunts: the board shows two monsters. One you can take on now, and one that is a real challenge. ----
   function offers(i){const s=SITES[i],L=levelAt(s.x,s.z);return[0,1].map(k=>{let q=(w()*97+i*31+S().hunts*17+k*7+5)*2654435761>>>0;const rn=()=>{q=(q+0x6D2B79F5)|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -106,8 +118,8 @@ function makeTowns(X){const {P,foes,fx,B,V,HW,BD}=X,S=()=>X.S(),W=()=>X.W(),w=()
   // ---- resting and travelling between the places you know ----
   const places=()=>[-1,...SITES.map(s=>s.i).filter(saved)];
   const spotOf=i=>{if(i<0)return[0,8,Math.PI];const s=SITES[i],r=s.town?6.2:4.9;return[s.x+Math.sin(s.in)*r,s.z+Math.cos(s.in)*r,s.in+Math.PI]};
-  function go(i){X.close();X.blink(()=>{const [x,z,y]=spotOf(i);X.moved(x,z,y);S().rest[w()]=i;cur=i;if(i>=0)X.UI.place(nm(i),SITES[i].town?'Town':'Village')})}
-  const list=here=>places().map(i=>X.li(nm(i),i<0?'Your own village, with the training targets':(SITES[i].town?'Town':'Village')+`, ${R(Math.hypot(SITES[i].x,SITES[i].z))} m from home. Monsters around it: level\u00a0${lvOf(w()*25+Math.floor(levelAt(SITES[i].x,SITES[i].z)))}`,i===here?'You are here':'Travel',i===here,'t:'+i)).join('')+(places().length<5?`<p class="sm">There ${5-places().length===1?'is one more place':'are '+(5-places().length)+' more places'} to find in this world.</p>`:'');
+  function go(i){X.close();X.blink(()=>{const [x,z,y]=spotOf(i);X.moved(x,z,y);S().rest[w()]=i;cur=i;if(i>=0)X.UI.place(nm(i),SITES[i].town?'City':'Village')})}
+  const list=here=>places().map(i=>X.li(nm(i),i<0?'Your own village, with the training targets':(SITES[i].town?'City':'Village')+`, ${R(Math.hypot(SITES[i].x,SITES[i].z))} m from home. Monsters around it: level\u00a0${lvOf(w()*25+Math.floor(levelAt(SITES[i].x,SITES[i].z)))}`,i===here?'You are here':'Travel',i===here,'t:'+i)).join('')+(places().length<5?`<p class="sm">There ${5-places().length===1?'is one more place':'are '+(5-places().length)+' more places'} to find in this world.</p>`:'');
   function rest(st){const i=st.site;S().rest[w()]=i;X.heal();X.chime();X.store();X.kneel(st,()=>{X.open(`<h2>${nm(i)}</h2><p>You are rested and your flask is full. If you are defeated, you wake up here.</p>`+list(i));X.on((a,k)=>go(+k))})}
   const wake=()=>{const i=S().rest[w()]??-1;return spotOf(i>=0&&saved(i)?i:-1)};
   // ---- the trader ----
@@ -127,7 +139,7 @@ function makeTowns(X){const {P,foes,fx,B,V,HW,BD}=X,S=()=>X.S(),W=()=>X.W(),w=()
     const n=Math.min(5,S().pets.length-(S().pet>=0?1:0));if(far>45&&n>0)S().gat=Math.min(50,(S().gat||0)+dt*n/70);if(far<24&&S().gat>=3&&!X.fight()){const g=Math.floor(S().gat);S().gat=0;X.after(.6,()=>{X.UI.toast(`Your creatures gathered ${g} crystals while you were away`,X.ico('paw-print'),'#ffd66a',5);X.loot(V(P.p.x+2,0,P.p.z+1),[['crystal',g]],.8)})}}
   function tick(dt){const x=P.p.x,z=P.p.z,far=Math.hypot(x,z),t=X.time(),f=X.fight();pets(dt,far);if(!f){siege();hunt(dt)}
     // coming into a place
-    const s=safe(x,z),c=s?s.i:-2;if(c!==cur){if(c>=0&&t>(titleT[c]||0))X.UI.place(nm(c),SITES[c].town?'Town':'Village');if(cur>=0)titleT[cur]=t+60;cur=c}
+    const s=safe(x,z),c=s?s.i:-2;if(c!==cur){if(c>=0&&t>(titleT[c]||0))X.UI.place(nm(c),SITES[c].town?'City':'Village');if(cur>=0)titleT[cur]=t+60;cur=c}
     if(s&&!f&&P.flask<X.flaskMax()){P.flask=X.flaskMax();X.UI.toast('Your flask is full again',X.ico('health-potion'),'#8af0a0')}
     // farther from home the monsters are stronger: a word when you enter a new land, and a warning when it is too much
     if(!s&&!f){const L=levelAt(x,z),q=Math.floor(L/5),best=S().zone[w()]||0;if(q>best){S().zone[w()]=q;X.UI.place('Stronger lands',`Monsters here are level\u00a0${lvOf(w()*25+q*5)} and up. They also drop better things.`)}
@@ -139,6 +151,6 @@ function makeTowns(X){const {P,foes,fx,B,V,HW,BD}=X,S=()=>X.S(),W=()=>X.W(),w=()
   // what the round map shows: the hunt, the villages, and a question mark for the nearest one you have not found yet
   function marks(){const l=[],h=S().hunt,un=SITES.filter(s=>!saved(s.i)).sort((a,b)=>Math.hypot(a.x-P.p.x,a.z-P.p.z)-Math.hypot(b.x-P.p.x,b.z-P.p.z))[0];for(const s of SITES)if(saved(s.i))l.push({x:s.x,z:s.z,k:'home'});if(un)l.push({x:un.x,z:un.z,k:'new',edge:1});if(h&&h.w===w()){const T=hE&&!hE.dead?hE.p:h;l.push({x:T.x,z:T.z,k:'hunt',edge:1,n:nameH(h)})}return l}
   // the next thing to do, when the next boss is still too strong or you have just started
-  function goal(weak){const h=S().hunt;if(h&&h.w===w())return['Hunt: '+nameH(h),'Follow the golden lights.'];const L=X.power0(),un=SITES.filter(s=>!saved(s.i)&&FAIR.pow(w()*25+Math.floor(levelAt(s.x,s.z)))<L*1.5)[0];if(un&&(weak||un.i===0&&S().prog[w()]>0))return['Save '+nm(un.i),`Monsters have taken this ${un.town?'town':'village'}. Look for the question mark on the map.`];if(weak&&places().length>1)return['Go on a hunt','Take one from the hunt board in a village. It makes you stronger.'];return null}
+  function goal(weak){const h=S().hunt;if(h&&h.w===w())return['Hunt: '+nameH(h),'Follow the golden lights.'];const L=X.power0(),un=SITES.filter(s=>!saved(s.i)&&FAIR.pow(w()*25+Math.floor(levelAt(s.x,s.z)))<L*1.5)[0];if(un&&(weak||un.i===0&&S().prog[w()]>0))return['Save '+nm(un.i),`Monsters have taken this ${un.town?'city':'village'}. Look for the question mark on the map.`];if(weak&&places().length>1)return['Go on a hunt','Take one from the hunt board in a village. It makes you stronger.'];return null}
   const clear=()=>{home.forEach(o=>{X.scene.remove(o.c.g);o.c.dispose&&o.c.dispose()});home=[];sg=null;hE=null;cur=-2;titleT={}};
   return{safe,level:levelAt,tick,died,marks,goal,wake,clear,rest,board,trade,list,go,places,name:nm,saved,save,near,home:()=>home,siege:()=>sg,hunted:()=>hE,offers,lvOf}}
