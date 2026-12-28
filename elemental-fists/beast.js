@@ -142,13 +142,13 @@ if(vH.w>.8){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition),T=normalize(q1*
 // whatever comes too close to the camera melts away, so a wing or a tail never blocks your view
 // Every creature material: fades right in front of the camera, and can crumble to dust (dzA: direction and how much, dzC: middle, dzK: colour of the glowing edge).
 const NODUST={dzA:{value:new THREE.Vector4(0,0,0,0)},dzC:{value:new THREE.Vector3()},dzK:{value:new THREE.Color()}};
-const nearCut=(s,M)=>{Object.assign(s.uniforms,M.userData.dust||NODUST);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 dzP;').replace('#include <project_vertex>','#include <project_vertex>\ndzP=(modelMatrix*vec4(transformed,1.)).xyz;');
+const nearCut=(s,M)=>{Object.assign(s.uniforms,M.userData.dust||NODUST,{dJ:DOTS});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 dzP;').replace('#include <project_vertex>','#include <project_vertex>\ndzP=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 dzP;uniform vec4 dzA;uniform vec3 dzC,dzK;float dzN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);
+varying vec3 dzP;uniform float dJ;uniform vec4 dzA;uniform vec3 dzC,dzK;float dzN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);
 #define DH(o) fract(sin(dot(i+o,vec3(12.99,78.23,37.72)))*43758.5)
 return mix(mix(mix(DH(e.xxx),DH(e.yxx),f.x),mix(DH(e.xyx),DH(e.yyx),f.x),f.y),mix(mix(DH(e.xxy),DH(e.yxy),f.x),mix(DH(e.xyy),DH(e.yyy),f.x),f.y),f.z);}`)
   .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-{float nd=1./gl_FragCoord.w;if(nd<2.6&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(1.1,2.6,nd))discard;}
+{float nd=1./gl_FragCoord.w;if(nd<2.6&&fract(52.9829189*fract(dot(gl_FragCoord.xy+dJ,vec2(.06711056,.00583715))))>smoothstep(1.1,2.6,nd))discard;}
 float dzE=9.;if(dzA.w>0.){vec3 q=dzP-dzC;float k=length(dzA.xyz)*25.;dzE=clamp(dot(q,dzA.xyz)+.5,0.,1.)*.62+(dzN(q*k)*.6+dzN(q*k*2.9)*.4)*.38-dzA.w;if(dzE<0.)discard;}`)
   .replace('#include <tonemapping_fragment>',`if(dzE<1.){float e=smoothstep(.055,0.,dzE);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*.16+.01,smoothstep(.20,.03,dzE))+dzK*e*e*2.6;}
 #include <tonemapping_fragment>`)};

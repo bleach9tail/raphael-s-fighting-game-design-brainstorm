@@ -29,6 +29,8 @@ const readHead=b=>{const n=new DataView(b).getUint32(0,true);return [JSON.parse(
 function unpackTrees(b){const [m,o0]=readHead(b),out={};for(const n in m){out[n]={};for(const k of'bl'){let [o,v,ic]=m[n][k];o+=o0;const g=new THREE.BufferGeometry(),p=new Float32Array(b.slice(o,o+v*12)),u=new Float32Array(b.slice(o+v*12,o+v*20));g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b.slice(o+v*20,o+v*24)),4,true));g.setIndex(new THREE.BufferAttribute(new Uint32Array(b.slice(o+v*24,o+v*24+ic*4)),1));out[n][k]=g}}return out}
 // Adds texture detail that sticks to a body as it bends, with no UVs needed.
 const TIME={value:0};
+// things that melt away do it dot by dot; with the steady picture the dots change every frame and add up to real see-through
+const DOTS={value:0};
 function detail(m,o){m.onBeforeCompile=s=>{s.uniforms.dT={value:o.tex};s.uniforms.dH={value:o.bump||o.tex};s.uniforms.dP={value:new THREE.Vector4(o.scale||2,o.color??.6,o.strength??.02,o.rim||0)};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vR,vRN;'+(o.shell?'attribute float shell;varying float vS;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvR=position;vRN=normal;'+(o.shell?`vS=shell;transformed+=normal*shell*${o.shell.toFixed(3)};transformed.y-=shell*shell*${(o.shell*.45).toFixed(3)};`:''));
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
@@ -38,10 +40,10 @@ vec4 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy)*w.x+texture2D(t,p.x
 float h31(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}`)
    .replace('#include <color_fragment>',`#include <color_fragment>
 ${o.shell?`vec3 q=vR*dP.x*40.;float fw=smoothstep(.25,.8,length(fwidth(q)));vec3 cq=floor(q);float hh=mix(h31(cq),.5,fw);float dd=length(fract(q)-.5-(vec3(h31(cq+3.),h31(cq+7.),h31(cq+11.))-.5)*.4);if(vS>.01&&(fw>.6?vS>.55:(hh<vS*.92||dd>.62*(1.-vS*.75))))discard;diffuseColor.rgb*=.5+.75*vS+.3*(hh-.5);`:''}
-vec3 tw=triW();vec4 tt=tri(dT,vR*dP.x,tw);diffuseColor.rgb*=mix(vec3(1.),tt.rgb*1.9,dP.y);`)
+vec3 tw=triW();vec4 tt=tri(dT,vR*dP.x,tw);${o.moss?`{vec3 q0=tt.rgb;float ye=smoothstep(.22,.55,(min(q0.r,q0.g)-q0.b)/(max(q0.r,q0.g)+.02))*smoothstep(.84,1.0,q0.g/(q0.r+.01));tt.rgb=mix(q0,vec3(${o.moss})*dot(q0,vec3(.35,.5,.15)),ye);}`:''}diffuseColor.rgb*=mix(vec3(1.),tt.rgb*1.9,dP.y);`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 ${o.shell?'':`{float hgt=dot(tri(dH,vR*dP.x,tw).rgb,vec3(.333));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 kA=cross(sy,normal),kB=cross(normal,sx);float dt=dot(sx,kA);vec3 gr=sign(dt)*(dFdx(hgt)*kA+dFdy(hgt)*kB);normal=normalize(abs(dt)*normal-dP.z*gr);}`}`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 if(dP.w>0.){float fr=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);totalEmissiveRadiance+=diffuseColor.rgb*fr*dP.w;}`)};
-  m.customProgramCacheKey=()=>'detail'+(o.shell||0);return m}
+  m.customProgramCacheKey=()=>'detail'+(o.shell||0)+(o.moss||'');return m}
 
