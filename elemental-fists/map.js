@@ -1,5 +1,5 @@
 // The round map: a painted view of the real ground, with pictures for everything that matters. Up is always where you look.
-function makeMap({cv,label,P,W:getW,foes,nodes,next,yaw,tame,time,el}){
+function makeMap({cv,label,P,W:getW,foes,nodes,next,yaw,tame,time,el,marks}){
   const N=336,C=N/2,R=C-13,SEE=62,k=R/SEE,x=cv.getContext('2d'),path={},I=n=>path[n]||(path[n]=new Path2D(ICON[n]));cv.width=cv.height=N;let img=null,forW=null;const SZ=400,HALF=200;
   const css=h=>'#'+h.toString(16).padStart(6,'0');
   // painted once for each world: hills with light from one side, water, the path, trees and stones
@@ -24,15 +24,17 @@ function makeMap({cv,label,P,W:getW,foes,nodes,next,yaw,tame,time,el}){
     x.restore();
     // a thing on the map, or at its edge with an arrow when it is further away
     const place=(X,Z,edge,f)=>{const[a,b]=to(X,Z),l=Math.hypot(a,b),m=R-15;if(l<=m){f(C+a,C+b,null);return}if(!edge)return;const u=a/l,v=b/l;f(C+u*m,C+v*m,Math.atan2(u,-v))};
-    let text='',tone='';const far=dist(0,0);
+    let text='',tone='',hun='';const far=dist(0,0);
     for(const n of nodes()){const d=dist(n.x,n.z);if(d>SEE)continue;place(n.x,n.z,false,(X,Y)=>{if(n.kind==='chest')chest(X,Y);else if(n.kind==='herb')coin(X,Y,10,'#8fe07a','herbs-bundle','#a8f090');else coin(X,Y,10,ELEMENTS[n.el].css,'crystal-shine',ELEMENTS[n.el].css)})}
     if(far>20)place(0,0,true,(X,Y,a)=>{if(a!=null)arrow(X,Y,a,'#f3ecdd');camp(X,Y)});
     // enemies: an arrow that shows where they look. Grey has not seen you, red is after you.
     let after=0,near=1e9;for(const e of foes){if(e.dead||e.kind==='boss'&&!e.on)continue;const d=dist(e.p.x,e.p.z);if(d>SEE&&!e.on)continue;const hunt=!!e.on;if(hunt){after++;near=Math.min(near,d)}place(e.p.x,e.p.z,hunt,(X,Y)=>{const a=Math.atan2(Math.sin(e.face)*fz-Math.cos(e.face)*fx,Math.sin(e.face)*fx+Math.cos(e.face)*fz),s=e.kind==='boss'?17:e.elite?14:10;if(hunt){x.fillStyle=`rgba(255,60,40,${.16+.24*beat})`;x.beginPath();x.arc(X,Y,s*1.75,0,TAU);x.fill()}tip(X,Y,-a,s,hunt?'#ff4a36':e.elite?'#ffb04a':'#e9e2d2')})}
+    // villages, the hunt, and the nearest place you have not found yet
+    for(const m of marks()){const d=dist(m.x,m.z);place(m.x,m.z,m.edge,(X,Y,a)=>{if(m.k==='home')coin(X,Y,14,'#ffcf7a','village','#ffe2a8');else if(m.k==='hunt'){if(a!=null)arrow(X,Y,a,'#ffcf3a');x.fillStyle=`rgba(255,200,60,${.12+.2*beat})`;x.beginPath();x.arc(X,Y,25,0,TAU);x.fill();coin(X,Y,16,'#ffcf3a','bullseye','#fff0b0','#3a2a08f2')}else{if(a!=null)arrow(X,Y,a,'#9fd8ff');coin(X,Y,14,'#9fd8ff','village','#9fd8ff00');x.fillStyle='#e4f4ff';x.font='700 25px "Alegreya Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',X,Y+1)}});if(m.k==='hunt')hun=`${m.n}, ${Math.round(d)} m`}
     const t=tame();if(t&&!P.mounted)place(t.p?t.p.x:t.c.g.position.x,t.p?t.p.z:t.c.g.position.z,false,(X,Y)=>coin(X,Y,10,el(),'paw-print',el()));
     // the next boss
     if(nx<25){const a=ARENAS[nx],b=getW().D.bosses[nx],d=dist(a.x,a.z),bossOn=foes.some(e=>e.kind==='boss'&&e.on&&!e.dead);if(!bossOn){place(a.x,a.z,true,(X,Y,r)=>{if(r!=null)arrow(X,Y,r,'#ff5a40');x.fillStyle=`rgba(255,80,50,${.10+.18*beat})`;x.beginPath();x.arc(X,Y,27,0,TAU);x.fill();coin(X,Y,17,'#ff5a40','crowned-skull','#ffd9b0','#3a0f0cf2')});text=`${b.name}, ${Math.round(d)} m`}}
-    const box=nodes().filter(n=>n.kind==='chest').map(n=>dist(n.x,n.z)).sort((a,b)=>a-b)[0];if(box<45){text=`Treasure, ${Math.round(box)} m`;tone='gold'}
+    if(hun)text=hun;const box=nodes().filter(n=>n.kind==='chest').map(n=>dist(n.x,n.z)).sort((a,b)=>a-b)[0];if(box<45){text=`Treasure, ${Math.round(box)} m`;tone='gold'}
     if(after){text=after===1?`Enemy, ${Math.round(near)} m`:`${after} enemies, ${Math.round(near)} m`;tone='red'}
     tip(C,C+2,0,15,'#ffffff');
     // the rim

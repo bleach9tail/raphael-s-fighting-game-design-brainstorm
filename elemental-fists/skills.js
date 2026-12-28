@@ -148,8 +148,8 @@ const FAIR={lvl:n=>(Math.sqrt(400+24*(108*n+30*n*n))-20)/12+1,pow:n=>(8+10*FAIR.
   boss:n=>(150+(n%25)*4+(n/25|0)*30+(n%25===24?80:0))*(1+Math.min(1.1,.15*n)+(n/25|0)*.12),guard:n=>34+(n/25|0)*8,mob:n=>8.5+(n%25)*.12+(n/25|0)*1.5,
   // a rebirth starts at level 1 again, so then the enemies forgive much more
   soft:()=>S.reb?Math.max(DF().under,.74):DF().under,
-  // small enemies never get out of reach, so there is always something to hunt
-  health:(units,n,pow,boss)=>units*FAIR.mix(FAIR.pow(n),pow,.45,FAIR.soft(),boss?.3:.5),damage:(part,n,hp,boss)=>part*FAIR.mix(FAIR.hp(n),hp,.45,FAIR.soft(),boss?.35:.5),
+  // small enemies far from home can be far stronger than you: up to three times as tough
+  health:(units,n,pow,boss)=>units*FAIR.mix(FAIR.pow(n),pow,.45,FAIR.soft(),boss?.3:.12),damage:(part,n,hp,boss)=>part*FAIR.mix(FAIR.hp(n),hp,.45,FAIR.soft(),boss?.35:.14),
   // learned powers hit far harder than fists, so bosses grow with what you have learned (0 to 1). The first bosses go easy on you: health grows to normal by boss 8, their bite by boss 18.
   learned:()=>{let t=0;for(const k in S.sk)t+=S.sk[k];return Math.min(1,t/110)},first:(n,a,by=8)=>Math.min(1,a+(1-a)*n/by),
   // by worlds 3 and 4 you have good gear and many powers, so their bosses have to be tougher to stay exciting

@@ -81,6 +81,17 @@ Licence: https://creativecommons.org/licenses/by/4.0/. All of these were changed
 - [Medieval Archery Target](https://sketchfab.com/3d-models/723158d09acf45098a54165ebc24e9f2) by CaptainHC
 - [Ruined rock fence](https://sketchfab.com/3d-models/75e2716c378e4a68bac3577303671921) by VladNeko
 - [Palisade Wall Low Poly](https://sketchfab.com/3d-models/1bb195ca9fd4468da3ea4fbedcc4b77f) by RE^ARCH Studio
+- [Medieval Warehouse](https://sketchfab.com/3d-models/570438bab7f94bbba71fb86b8a89bde6) by timowes
+- [Medieval House 1](https://sketchfab.com/3d-models/0bbda345359349ea95280f597c8a4bd4) by Sad Cloud
+- [Medieval House 2](https://sketchfab.com/3d-models/bc9272b74e544db1b93b0ebee8689bf4) by Sad Cloud
+- [Medieval House 3](https://sketchfab.com/3d-models/cf179aa6dc0944f1974ce3f7812031a6) by Sad Cloud
+- [Medieval house](https://sketchfab.com/3d-models/4ec56df1c24d422ea85d1cfbf21bbe8c) by Young_Wizard
+- [Medieval house](https://sketchfab.com/3d-models/17b38f3c830845309474046ee58be7a0) by PetrDostal
+- [Low Bridge](https://sketchfab.com/3d-models/015406b34db64859a6d17fb8c825bf52) by YanaBelaya
+- [Old Well](https://sketchfab.com/3d-models/7fa29793eff14a7587ee0af15446a675) by Glowbox 3D
+- [Medieval Notice Board](https://sketchfab.com/3d-models/566a4332b57d4045a1cc4ffec77b4b8f) by avelium
+- [Medieval wagon](https://sketchfab.com/3d-models/e174a83430484deb80b07b076dd01e53) by olofunot
+- [Old Cart](https://sketchfab.com/3d-models/f536745fd82144eeb5cc4900a48e816e) by Lyskilde
 
 ## Icons, CC BY 3.0
 
