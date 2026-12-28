@@ -59,4 +59,4 @@ function archPlace(W,w,root,L){const go=()=>{if(W.gone||!ARCH[w].g)return;const 
     for(const [n,M,ch] of L)if(ch)(one[ch]=one[ch]||[]).push([n,M]);else put(archPiece(w,n),M);for(const k in one)put(archJoin(w,one[k]),null,1)};
   if(ARCH[w]&&ARCH[w].g)go();else (W.archP=W.archP||[]).push(archLoad(w).p.then(go))}
 // far away the fine things are left out
-function archTick(W,x,z){const k=PHONE?.45:ULTRA?1.5:1;for(const a of W.arch){const d=Math.hypot(a.x-x,a.z-z)-a.R,l=d>(a.small?34:46+a.R*1.2)*k?2:d>(a.small?16:15+a.R*.5)*k?1:0;if(l!==a.l){a.l=l;a.o.geometry=a.G[l]}}}
+function archTick(W,x,z){const k=PHONE?.45:ULTRA?1.5:1;for(const a of W.arch){const d=Math.hypot(a.x-x,a.z-z)-a.R,l=d>(a.small?34:46+a.R*1.2)*k?2:d>(a.small?16:15+a.R*.5)*k?1:0;if(l!==a.l){a.l=l;a.o.geometry=a.G[l]}a.o.visible=d<(a.small?260*k:a.R*110)}}

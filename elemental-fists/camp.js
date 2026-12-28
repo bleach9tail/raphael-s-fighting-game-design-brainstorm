@@ -42,7 +42,7 @@ function placeKit({root,W,w}){const wood=[0xffffff,0x9c8a86,0xe2e8f2,0xc8c0e2][w
   const npc=(G,o,face)=>{const h=human({...o,npc:1});G.add(h.g);h.g.rotation.y=face;h.g.traverse(m=>{if(m.isSkinnedMesh&&PHONE)m.castShadow=false});const n={h,p:newPose(),o:new THREE.Vector3(),t:rnd(9),x:G.position.x,z:G.position.z};n.base=G.rotation.y;n.face=n.base+face;W.npcs.push(n);n.g=h.g;return n};
   // everything that stands still becomes a few meshes, the detailed ones with a light version for when you are far away
   const done=(lit=true)=>{archPlace(W,w,root,AL);for(const k in CH){const g=baseGeo(CH[k]),m=new THREE.Mesh(g,k[0]==='v'?vm:bm);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;root.add(m);if(k[0]==='b'){g.i0=g.index;g.i1=farIndex(g,.16);W.camp.push(m)}}
-    GL.filter(q=>q[6]).forEach(q=>glowAt(...q));if(!FI.length)return null;const f=fires(FI);f.visible=lit;root.add(f);const glow=()=>GL.forEach(q=>q[6]||glowAt(...q));if(lit)glow();return{lit,light(){if(this.lit)return;this.lit=f.visible=true;glow();glowDone()}}};
+    GL.filter(q=>q[6]).forEach(q=>glowAt(...q));if(!FI.length)return null;const f=fires(FI);f.visible=lit;root.add(f);const glow=()=>GL.forEach(q=>q[6]||glowAt(...q));if(lit)glow();return{lit,light(){if(this.lit)return;this.lit=f.visible=true;glow()}}};
   return{W,w,wood,stone,bm,vm,st,put,solid,fire,hub,at,sol,npc,done,arc,lamp,AL}}
 function buildCamp({root,W,w,S,gl}){
   const T=THEME[w],K=placeKit({root,W,w}),{wood,stone,bm,st,put,solid,fire,hub,at,sol,npc,done,arc,lamp,AL}=K;

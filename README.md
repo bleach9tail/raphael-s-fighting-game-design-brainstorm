@@ -2,15 +2,22 @@
 
 A 3D fighting game. Train your fists, beat giant mythical bosses with punches, weapons and elements, then tame them and ride them into the next fight.
 
-- 4 open worlds with 25 bosses each. The farther you travel from home, the stronger the monsters
-- Your home is a small village where the creatures you tamed live. In every world there are 3 more villages and a town to find and save
-- Every village has a fire to rest at and travel back to, a trader, and a hunt board with monsters to track down
+- 4 huge open worlds, about 2 kilometres across, with 25 bosses each. The farther you travel from home, the stronger the monsters
+- Every world has its own great culture: elven kingdoms in the forest, dwarf halls in the lava, a white kingdom in the ice, a sky people among the storms
+- 10 villages, 2 cities and a capital in every world to find and save, with a fire to rest at, a trader and a hunt board
+- Watch towers that uncover the map, shrines that make you healthier for good, ruins with guarded treasure, and one wonder per world that you see from everywhere
+- A big map you can open any time, to see where you have been and to travel
+- Your home is a small village where the creatures you tamed live
 - 5 elements: water, fire, lightning, wind and nature, each with its own moves
 - 6 kinds of weapons with their own stats, upgrades and an element on the blade
 - Tame a boss after you beat it. Some join you at full size, and you can saddle and ride those
 - Works with a PS5 or Xbox controller, or with mouse and keyboard
 
-![The four worlds](pictures/four-worlds.jpg)
+![The great gates in the mountains of the four worlds](pictures/mountain-gates.jpg)
+
+![The cities of the four worlds](pictures/four-cities.jpg)
+
+![The map uncovers itself while you travel](pictures/world-map.jpg)
 
 ![The game running on a PC](pictures/tv-boss-entrance.jpg)
 

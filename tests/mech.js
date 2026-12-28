@@ -26,7 +26,7 @@ const o=await p.evaluate(async([part,w])=>{const out=[],ok=(n,c,x='')=>out.push(
  }
  if(part==='c'){ // reactions, finisher, elements
   const m=champ;for(const k of Object.keys(REACT)){const [a,b]=k.split('+');fresh();m.dead=false;m.max=m.hp=1e6;m.mark=null;m.rcd=0;m.broken=0;m.pos=0;m.p.set(P.p.x,0,P.p.z+3+m.r);m.cd=99;const h=m.hp;G.react(m,a);G.react(m,b);A(40);ok(REACT[k].n,m.mark===null||m.mark.el!==a,`${((h-m.hp)/G.power0()).toFixed(1)} punches`)}
-  fresh();const e2=m;put(e2,1.5);e2.pos=0;G.crack(e2,1e4);ok('guard breaks',e2.broken>0,e2.broken.toFixed(1));e2.max=e2.hp=1000;G.strike();const h=e2.hp;A(40);ok('finisher',h-e2.hp>100,`took ${(h-e2.hp).toFixed(0)} of 1000`);
+  fresh();const e2=m;put(e2,1.5);e2.pos=0;G.crack(e2,1e4);ok('guard breaks',e2.broken>0,e2.broken.toFixed(1));e2.max=e2.hp=1000;/* an enemy that wakes up gets new health first */G.strike();A(2);const h=e2.hp;A(38);ok('finisher',h-e2.hp>100,`took ${(h-e2.hp).toFixed(0)} of ${h.toFixed(0)}`);
   for(const el of ELS){S.sk[el+'.a']=1;S.sk[el+'.m']=1;statDirty();G.setEl(el);A(20);e2.dead=false;put(e2,1.5);e2.max=e2.hp=1e5;e2.broken=0;e2.pos=0;fresh();G.crack(e2,1e6);G.strike();A(45);ok('finisher '+el,e2.hp<1e5,`${(1e5-e2.hp).toFixed(0)}`)}
   // element change, all combo hits
   for(const el of ELS){G.setEl(el,1);P.p.set(0,0,30);A(40);fresh();P.p.set(0,0,30);e2.stun=0;e2.hold=0;e2.on=true;e2.hp=e2.max=1e6;e2.broken=0;e2.pos=0;put(e2,1.2);let hits=0,l=e2.hp;for(let i=0;i<120;i++){P.st=100;G.strike(i%40>30?'kick':undefined);A(1);P.p.x=0;P.p.z=30;e2.p.set(P.p.x,0,P.p.z+1.5+e2.r);if(e2.hp<l){hits++;l=e2.hp}if(e2.broken>0){e2.broken=0;e2.pos=0}}ok('fists '+el,hits>2,hits+' hits in 4 s')}
