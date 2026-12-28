@@ -10,6 +10,8 @@ A 3D fighting game. Train your fists, beat giant mythical bosses with punches, w
 - Tame a boss after you beat it. Some join you at full size, and you can saddle and ride those
 - Works with a PS5 or Xbox controller, or with mouse and keyboard
 
+![The four worlds](pictures/four-worlds.jpg)
+
 ![The game running on a PC](pictures/tv-boss-entrance.jpg)
 
 ![Your home village](pictures/home-village.jpg)
