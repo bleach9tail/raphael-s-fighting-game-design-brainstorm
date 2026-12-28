@@ -32,6 +32,8 @@ function glowAt(x,y,z,r,c,k=1){const q=GLN/(RW*2),u=(x+RW)*q-.5,v=(z+RW)*q-.5,R=
 const GLH=new Float32Array(GLN*GLN);
 function glowClear(){GLA.fill(0);GLH.fill(0)}
 function glowDone(){const d=GLT.image.data;for(let i=0;i<GLN*GLN;i++){const x=(i%GLN+.5)/GLN*RW*2-RW,z=((i/GLN|0)+.5)/GLN*RW*2-RW;for(let e=0;e<3;e++)d[i*4+e]=Math.min(255,Math.sqrt(GLA[i*4+e]/4)*255);const w=GLA[i*4+3],y=w>.01?GLH[i]/w:H(x,z);d[i*4+3]=clamp((y+10)/70,0,1)*255}GLT.needsUpdate=true}
+// a surface painted brighter than white has no sensible mirror colour: the reflection formula divides by zero there and leaves coloured specks
+{const C=THREE.ShaderChunk,f=(k,a,b)=>{if(!C[k].includes(a))console.error('three.js changed: '+a);C[k]=C[k].replace(a,b)};f('lights_physical_fragment','mix( vec3( DEFAULT_SPECULAR_COEFFICIENT ), diffuseColor.rgb, metalnessFactor )','mix( vec3( DEFAULT_SPECULAR_COEFFICIENT ), min( diffuseColor.rgb, vec3( 1.0 ) ), metalnessFactor )');f('bsdfs','( 1.0 - Ems * Favg )','max( 1.0 - Ems * Favg, 0.05 )')}
 {const C=THREE.ShaderChunk;C.lights_fragment_end+=`
 #ifdef USE_FOG
 {vec3 wq=cameraPosition+vFW;vec4 gq=texture2D(tGL,wq.xz*${(1/(RW*2)).toFixed(6)}+.5);float gy=wq.y-(gq.a*70.-10.);vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);

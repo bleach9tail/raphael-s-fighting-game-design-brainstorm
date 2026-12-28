@@ -161,5 +161,20 @@ const FEYE={};function folkEye(i=0){return FEYE[i]=FEYE[i]||(()=>{const e=new TH
 const CLIPN=new THREE.Quaternion();
 // Reads a motion-library clip into out[joint]=quaternion, returns the clip length.
 function clip(name,t,out,hip,loop=true){const M=A.H,[o,nf,d]=M.clips[name],nj=M.names.length,w=nj*4+3;let f=loop?((t/d)%1+1)%1*(nf-1):clamp(t/d,0,1)*(nf-1);const a=f|0,b=Math.min(nf-1,a+1),k=f-a,q=M.an,oa=o+a*w,ob=o+b*w,s=1/32767;for(let i=0;i<nj;i++){const x=oa+i*4,y=ob+i*4,z=out[M.names[i]];z.set(q[x]*s,q[x+1]*s,q[x+2]*s,q[x+3]*s);CLIPN.set(q[y]*s,q[y+1]*s,q[y+2]*s,q[y+3]*s);z.slerp(CLIPN,k).normalize()}if(hip)hip.set(q[oa+nj*4]/8192,q[oa+nj*4+1]/8192,q[oa+nj*4+2]/8192);return d}
+// A person of the village: works, sits or keeps watch, waves when you come, talks when you stand close, cheers when the village is saved.
+const NPE=new THREE.Euler(),NPQ=new THREE.Quaternion(),STAY=/sit|garden/,CLANKS=[.6,1.93,3.27];
+function npcTick(n,W,t,dt,px,pz,d){const h=n.h,j=h.j,tool=n.tool&&n.tool.visible,stay=STAY.test(n.act||'');if(d>22)n.met=0;
+  let c=n.walk?'walk':W.cheerT>t&&!stay?'cheer':d<8&&!n.met&&!tool&&!stay?'wave':d<5.5&&!stay?'talk':n.act||'talk';
+  if(n.now==='wave'&&!n.walk&&t-n.t0<3.4)c='wave';if(c!==n.now){n.now=c;n.t0=t;n.bl=n.bl===undefined?1:0;if(c==='wave')n.met=1}
+  const u=t-n.t0,once=c==='wave'||c==='cheer';n.bl=Math.min(1,n.bl+dt/.45);clip(c,c==='walk'?u*.79:c==='talk'?u*.6+n.t:once||c==='hammer'?u:u+n.t,n.p,n.o);
+  if(c==='hammer'){const L=A.H.clips.hammer[2],k=u%L;for(const s of CLANKS)if(k>=s&&k-dt<s)n.clank=1}
+  h.tick(.016,null,{jaw:c==='talk'||c==='sit'?Math.max(0,Math.sin(t*7+n.t)*Math.sin(t*2.3+n.t*3))*.35:c==='cheer'?.5:0});
+  if(n.work){n.face+=wrapTo(n.base+n.work[c==='hammer'?0:1]-n.face)*Math.min(1,dt*4);n.g.rotation.y=n.face-n.base}
+  // eyes follow you
+  const a=Math.atan2(px-n.x,pz-n.z)-(n.face||0),w=Math.atan2(Math.sin(a),Math.cos(a));n.lk=lerp(n.lk||0,d<9&&Math.abs(w)<2&&c!=='hammer'?clamp(w,-.9,.9):0,Math.min(1,dt*4));if(Math.abs(n.lk)>.01){NPQ.setFromEuler(NPE.set(0,n.lk*.45,0));n.p.neck.multiply(NPQ);n.p.head.multiply(NPQ)}
+  if(tool){n.p.gR.setFromEuler(NPE.set(0,0,.78));n.p.mR.setFromEuler(NPE.set(0,0,1.12));n.p.tR.setFromEuler(NPE.set(-.62,0,.75))}
+  const b=n.bl<1?n.bl*n.bl*(3-2*n.bl):1,q=j.hips.position,y=h.rest+n.o.y;for(const k in n.p)b<1?j[k].quaternion.slerp(n.p[k],b):j[k].quaternion.copy(n.p[k]);if(b<1){q.x=lerp(q.x,n.o.x,b);q.y=lerp(q.y,y,b);q.z=lerp(q.z,n.o.z,b)}else q.set(n.o.x,y,n.o.z)}
+// a smith's hammer, held in the right hand
+function smithTool(n){const g=grp(n.h.j.hR,.066,-.072,-.015);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,.98,.2),new THREE.Vector3(0,-.2,.98),new THREE.Vector3(1,0,0)));add(g,new THREE.CylinderGeometry(.014,.017,.40,8),mat(0x5a3c22,{roughness:.8}),0,.10,0);add(g,new THREE.BoxGeometry(.15,.075,.075),mat(0x6a6f78,{roughness:.35,metalness:.85}),0,.29,0);n.tool=g;n.act='hammer';return n}
 const newPose=()=>Object.fromEntries(A.H.names.map(n=>[n,new THREE.Quaternion()]));
 const TAILORS=[["Free - Man Armor - Full Body","Kaan Tezcan","0b299e0b26bb4719a86f591a15756b5f"],["Samurai Inspired Character","Thomas Walker","39e823e109044428b274a5c1aacb49bf"],["Druid clothes","ArtLeaving","9d4331e7b7524146a5a01aeb9a302a06"],["Lion Armor","Blueprint Games","e6c95315147e4a548eacc8af511de778"],["Fantasy scaled armor","nordwar","c592ef6e41b346bca2e7de9109388276"],["Female Knight Model","Desmond.Ballantyne","28f5b2cf36ef4d42a582bb8847b69642"],["Ninja","histrix88","79c6a037c4864aeeb170db9feab8e600"],["AS3 Character [Samurai Character]","Enis Mutlu","e0f259605a00478d934b670cc7288f99"]];
