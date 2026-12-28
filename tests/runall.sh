@@ -1,0 +1,2 @@
+# runs a list of tests two at a time in the background: bash runall.sh name "cmd1" "cmd2" ... ; results in shots/q_<name>_<n>.txt
+export NODE_PATH=$(npm root -g);n=$1;shift;i=0;for c in "$@";do i=$((i+1));printf '%s\n' "$i|$c";done|xargs -P2 -d '\n' -I{} bash -c 'q="{}";k=${q%%|*};c=${q#*|};(echo "> $c";s=$SECONDS;timeout 600 bash -c "$c" 2>&1;echo "end $? in $((SECONDS-s))s")>shots/q_'"$n"'_$k.txt'

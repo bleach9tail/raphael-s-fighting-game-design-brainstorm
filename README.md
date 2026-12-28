@@ -2,7 +2,9 @@
 
 A 3D fighting game. Train your fists, beat giant mythical bosses with punches, weapons and elements, then tame them and ride them into the next fight.
 
-- 4 open worlds with 25 bosses each
+- 4 open worlds with 25 bosses each. The farther you travel from home, the stronger the monsters
+- Your home is a small village where the creatures you tamed live. In every world there are 3 more villages and a town to find and save
+- Every village has a fire to rest at and travel back to, a trader, and a hunt board with monsters to track down
 - 5 elements: water, fire, lightning, wind and nature, each with its own moves
 - 6 kinds of weapons with their own stats, upgrades and an element on the blade
 - Tame a boss after you beat it. Some join you at full size, and you can saddle and ride those
@@ -10,7 +12,11 @@ A 3D fighting game. Train your fists, beat giant mythical bosses with punches, w
 
 ![The game running on a PC](pictures/tv-boss-entrance.jpg)
 
-This is a work in progress. It is not on Steam yet.
+![Your home village](pictures/home-village.jpg)
+
+![A village in the ice world](pictures/ice-village.jpg)
+
+This is a work in progress.
 
 ## What is where
 

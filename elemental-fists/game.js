@@ -64,7 +64,7 @@ const boot=(hot)=>{
   const MT={biter:[1,1,1],lunger:[.8,1.15,.95],caster:[.75,.85,.95],brute:[1.9,1.5,1.28]};
   // On Easy and Normal, a boss that keeps winning gets a little weaker each time, so nobody stays stuck.
   const LOST={},kind1=e=>DF().help&&e.kind!=='mob'?Math.min(5,LOST[S.world+':'+(e.i??next())]||0):0;
-  function fit(e){const n=e.lvn,t=MT[e.ty],k=e.max?e.hp/e.max:1,boss=e.kind==='boss',u=boss?FAIR.boss(n):e.kind==='guard'?FAIR.guard(n):FAIR.mob(n)*t[0]*(e.elite?4.6:1);
+  function fit(e){const n=e.lvn,t=MT[e.ty],k=e.max?e.hp/e.max:1,boss=e.kind==='boss',u=boss?FAIR.boss(n):e.kind==='guard'?FAIR.guard(n):FAIR.mob(n)*t[0]*(e.elite?4.6*(e.ease||1):1);
     e.max=Math.max(1,Math.round(FAIR.health(u,n,power0(),boss)*FAIR.tough(n,boss)*(1-.05*kind1(e))*DF().hp));e.hp=e.max*k;e.dmg=FAIR.damage(boss?.2:e.kind==='guard'?.12:.085*t[1]*(e.elite?1.7:1),n,ehp(),boss)*FAIR.bite(n,boss)*(1-.09*kind1(e))*DF().dmg;e.posMax=e.posMax||(boss?58+Math.min(36,n*4)+(n%25)*.6:e.kind==='guard'?22:e.elite?24:5.5*t[0])}
   const bodyOk=d=>d.bad||ready(d),getBody=(d,k=0)=>loadBody(d).catch(e=>{window.G3CHK&&console.log('> body',d.name,k,String(e&&e.message||e));if(k<5)return new Promise(r=>setTimeout(r,400*2**k)).then(()=>getBody(d,k+1));d.bad=1;setTimeout(()=>{d.bad=0},15000)}),act=(e,k,at,hold)=>e.c.move&&e.c.move(k,at,hold);
   const drop=e=>{scene.remove(e.g);e.c.dispose&&e.c.dispose();const i=foes.indexOf(e);if(i>=0)foes.splice(i,1)};
@@ -566,7 +566,7 @@ const boot=(hot)=>{
   $('use').querySelector('button').onclick=e=>{e.currentTarget.blur();use&&use()};$('use').innerHTML=$('use').innerHTML.trim();$('use').firstChild.onclick=e=>{e.currentTarget.blur();use&&use()};
 
   // villages, towns, hunts, and the creatures that live at home
-  const TOWN=makeTowns({S:()=>S,W:()=>W,P,foes,fx,B,V,HW,BD,scene,mob,steer,bodyOk,getBody,creature,prep,petScale:q=>petScale(petFix(q)),UI,ico,col,fmt,say,tip,after,snd,sting:k=>SND.sting(k),chime,loot,dropArm,getArm,gain,addXp,store,open,close,on,li,thumb,blink,power0,flaskMax,time:()=>time,fight:()=>fight,heal(){P.hp=maxHp();P.flask=flaskMax();P.en=100;P.st=maxSt()},moved(x,z,y){dismount();P.p.set(x,HW(x,z),z);P.v.set(0,0,0);P.vy=0;P.ground=true;yaw=P.face=y;if(tame)petHome(tame)}});
+  const TOWN=makeTowns({S:()=>S,W:()=>W,P,foes,fx,B,V,HW,BD,scene,mob,fit,steer,bodyOk,getBody,creature,prep,petScale:q=>petScale(petFix(q)),UI,ico,col,fmt,say,tip,after,snd,sting:k=>SND.sting(k),chime,loot,dropArm,getArm,gain,addXp,store,open,close,on,li,thumb,blink,power0,flaskMax,time:()=>time,fight:()=>fight,heal(){P.hp=maxHp();P.flask=flaskMax();P.en=100;P.st=maxSt()},moved(x,z,y){dismount();P.p.set(x,HW(x,z),z);P.v.set(0,0,0);P.vy=0;P.ground=true;yaw=P.face=y;if(tame)petHome(tame)}});
 
   // world loading
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1,1.6,120,20,1,true),new THREE.ShaderMaterial({uniforms:{t:TIME,c:{value:new THREE.Vector3(1,.7,.35)}},vertexShader:'varying vec2 u;varying vec3 n,v;void main(){u=uv;vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t;uniform vec3 c;varying vec2 u;varying vec3 n,v;void main(){float f=pow(abs(dot(normalize(n.xz),normalize(v.xz))),2.6);float s=.65+.35*sin(u.x*43.98+sin(u.y*9.-t*.7)*2.)*sin(u.y*60.-t*3.);float a=f*s*(pow(1.-u.y,3.)*.9+.05*(1.-u.y));gl_FragColor=vec4(c*a,1.);}',transparent:true,side:2,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(beam);
