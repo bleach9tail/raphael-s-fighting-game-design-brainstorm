@@ -25,11 +25,17 @@ function portalMat(c){return new THREE.ShaderMaterial({transparent:true,side:2,d
 const T4=(x,y,z,a=0,s=1,sy=s)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a),new THREE.Vector3(s,sy,s));
 
 // what every place is built with: pieces that become a few big meshes, fires, walls you cannot walk through, signs and people
+// a ring of rough stones with a bed of ash inside, for every big fire
+function hearth(W,w,root,x,y,z,R){const n=Math.round(R*6.4),P=[],I=[],J=(a,b)=>{const s=Math.sin(a*127.1+b*311.7+R*74.7)*43758.5453;return s-Math.floor(s)};
+  for(let k=0;k<n;k++){const g=new THREE.BoxGeometry(1,1,1,3,2,3),p=g.attributes.position,a=(k+(J(k,1)-.5)*.25)/n*TAU,sx=TAU*R/n*(.86+.12*J(k,2)),sy=.40+.17*J(k,3),sz=.52+.2*J(k,4),tl=(J(k,5)-.5)*.16,o=P.length/3,mp=new Map(),C=Math.cos(a),S=Math.sin(a);
+    const id=[];for(let i=0;i<p.count;i++){let u=p.getX(i),v=p.getY(i),q=p.getZ(i);const key=[u,v,q].map(e=>Math.round(e*12)).join();if(!mp.has(key)){mp.set(key,P.length/3-o);const l=Math.hypot(u,v,q),e=.5/Math.max(Math.abs(u),Math.abs(v),Math.abs(q)),r=lerp(1,.62/(l*e),.27)*(1+(J(k*31+mp.size,6)-.5)*.2);u*=r*sx;v*=r*sy;q*=r*sz;v+=u*tl;const d=R-.12+q+(J(k,7)-.5)*.1;P.push(x+S*d+C*u,y+sy*.42+v,z+C*d-S*u)}id.push(o+mp.get(key))}for(const i of g.index.array)I.push(id[i])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const M=add(root,g,W.hst||(W.hst=detail(mat([0x77736a,0x4c444a,0x8a97a8,0x6c6888][w],{roughness:.92}),{tex:A.g_slab,scale:.75,color:.95,strength:.11})),0,0,0);M.castShadow=M.receiveShadow=true;
+  const ash=W.ash||(W.ash=detail(mat([0x4a433c,0x2c2628,0x6a7080,0x4a4660][w],{roughness:1}),{tex:A.g_soil,scale:.8,color:.95,strength:.09})),D=add(root,new THREE.CylinderGeometry(R-.1,R-.05,.3,28),ash,x,y+.13,z);D.castShadow=false;D.receiveShadow=true}
 function placeKit({root,W,w}){const wood=[0xffffff,0x9c8a86,0xe2e8f2,0xc8c0e2][w],stone=[0xffffff,0x8d7f80,0xdfe8f6,0xb9b2dc][w],CH={},FI=[],GL=[],solid=(x,z,r)=>W.solid.push({x,z,r});
   const bm=W.bm||(W.bm=baseMat(w)),vm=W.vm||(W.vm=baseMat(w,{map:A.vil,nrm:A.vil_n,win:[1.5,1.7,1.5,1.9][w]})),st=W.st||(W.st=detail(mat([0xa9a698,0x62555a,0xb8c8dc,0x9890bc][w],{roughness:.85}),{tex:A.g_slab,scale:.5,color:.95,strength:.05}));
   const put=(ch,n,M,t=0xffffff)=>{const k=(BASE[n].vil?'v':'b')+ch;(CH[k]=CH[k]||[]).push([n,M,t])};
   // light says whether the glow on the ground is there from the start, or only once the fires are lit
-  const fire=(x,y,z,s,r=9,k=1)=>{FI.push([x,y,z,s]);GL.push([x,y+.6,z,r,0xff8a34,k])};
+  const fire=(x,y,z,s,r=9,k=1)=>{FI.push([x,y,z,s]);GL.push([x,y+.6,z,r,0xffa04c,k])};
   const hub=(x,z,name,sub,id,face,y=3.5)=>{const G=grp(root,x,H(x,z),z),l=label(name,sub);l.position.y=y;G.add(l);G.rotation.y=face;W.stations.push({x,z,id,g:G,l});return G},at=(G,x,z,a=0,s=1,y=0)=>new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().compose(G.position,new THREE.Quaternion().setFromEuler(G.rotation),new THREE.Vector3(1,1,1)),T4(x,y,z,a,s)),sol=(G,x,z,r)=>{const c=Math.cos(G.rotation.y),s=Math.sin(G.rotation.y);solid(G.position.x+x*c+z*s,G.position.z-x*s+z*c,r)};
   const npc=(G,o,face)=>{const h=human({...o,npc:1});G.add(h.g);h.g.rotation.y=face;h.g.traverse(m=>{if(m.isSkinnedMesh&&PHONE)m.castShadow=false});const n={h,p:newPose(),o:new THREE.Vector3(),t:rnd(9),x:G.position.x,z:G.position.z};n.base=G.rotation.y;n.face=n.base+face;W.npcs.push(n);n.g=h.g;return n};
   // everything that stands still becomes a few meshes, the detailed ones with a light version for when you are far away
@@ -49,7 +55,7 @@ function buildCamp({root,W,w,S,gl}){
   for(let i=0;i<20;i++){const a=(i+.5)/20*TAU,x=Math.sin(a)*26.4,z=Math.cos(a)*26.4;if(z<-13||Math.abs(x)<5&&z>0||i%5===2||Math.hypot(x+21.5,z-15)<5.5)continue;put(x<0?'west':'east','rocks',T4(x,H(x,z)-.12,z,a+(i%2?Math.PI:0)+.2,.92+.2*(i*7%5)/4),stone);for(const q of[-1,1])solid(x+Math.cos(a)*q*1,z-Math.sin(a)*q*1,.85)}
   for(const s of[-1,1])put(s<0?'west':'east','banner',T4(s*5.6,0,21.5,Math.PI+s*.3,1.05),0xffffff);
   // ---- the hearth in the middle ----
-  {const D=add(root,new THREE.CylinderGeometry(2.5,2.75,.34,24),st,0,.1,-4);D.castShadow=false;put('mid','brazier',T4(0,.24,-4,0,2.15,1.25));solid(0,-4,1.9);fire(0,1.05,-4,2.3,22,1.6);W.hearth=[0,1.2,-4]}
+  {hearth(W,w,root,0,-.02,-4,2.55);put('mid','brazier',T4(0,.24,-4,0,2.15,1.25));solid(0,-4,1.9);fire(0,1.05,-4,2.3,22,1.6);W.hearth=[0,1.2,-4]}
   // ---- people and their places ----
   let G=hub(-13,2.5,'Master','Learn and power up','master',Math.PI/2);npc(G,{g:'m',face:2,old:1,tone:3,build:-.15,hair:'topknot',hc:'#e6e2da',tip:'#e6e2da',beard:'beard',brow:3,fit:'druid',c1:'#cfc6b0',c2:'#24406e',c3:'',neck:'none',mark:0,eye:7},0).act='folded';add(G,new THREE.CylinderGeometry(2.1,2.3,.24,28),st,0,-.08,0).castShadow=false;
   for(const s of[-1,1])put('west','banner',at(G,s*2.6,-1.5,s*-.2,.98));put('west','drum',at(G,-1.5,-2,0,1.05),wood);put('west','rack',at(G,1.1,-2.4,Math.PI/2,1),wood);sol(G,0,-2.2,1.2);

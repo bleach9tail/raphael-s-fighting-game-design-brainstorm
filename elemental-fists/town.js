@@ -31,7 +31,7 @@ function nameGate(W,root,G,name,z){const bm=W.gateM||(W.gateM=detail(mat(0x7c645
   add(g,new THREE.CylinderGeometry(.19,.19,8,12),bm,0,5.15,0).rotation.z=Math.PI/2;add(g,new THREE.BoxGeometry(4.5,.84,.1),wood,0,4.42,.02).material=[bm,bm,bm,bm,wood,wood];for(const s of[-1,1])add(g,new THREE.CylinderGeometry(.03,.03,.36,6),bm,s*1.8,4.98,.02);
   for(const s of[-1,1]){const p=new THREE.Vector3(s*3.3,0,z).applyMatrix4(G.matrix.compose(G.position,G.quaternion,G.scale));W.solid.push({x:p.x,z:p.z,r:.5})}}
 // a log to sit on, behind everyone who sits at a fire
-function seats(W,root,i){const bm=W.logM||(W.logM=detail(mat(0x4c443a,{roughness:.95}),{tex:A.bark2,scale:1.6,color:.95,strength:.03})),cut=W.cutM||(W.cutM=mat(0x8f7650,{roughness:.95}));
+function seats(W,root,i){const bm=W.logM||(W.logM=detail(mat(0x4c443a,{roughness:.95}),{tex:A.bark2,scale:1.6,color:.95,strength:.03})),cut=W.cutM||(W.cutM=mat(0x5e4e38,{roughness:1}));
   for(const q of W.spots[i]||[])if(q.act==='sit'){const a=Math.atan2(q.to[0]-q.p[0],q.to[1]-q.p[1]),x=q.p[0]-Math.sin(a)*.45,z=q.p[1]-Math.cos(a)*.45,m=add(root,new THREE.CylinderGeometry(.235,.25,1.7,18),bm,x,H(x,z)+.21,z);m.material=[bm,cut,cut];m.rotation.set(0,a,Math.PI/2,'YXZ');m.receiveShadow=true;solid1(W,x,z,.7)}}
 const solid1=(W,x,z,r)=>W.solid.push({x,z,r});
 function buildTowns({root,W,w,S}){W.towns=[];W.spots[-1]=W.spots[-1]||[];seats(W,root,-1);
@@ -39,7 +39,7 @@ function buildTowns({root,W,w,S}){W.towns=[];W.spots[-1]=W.spots[-1]||[];seats(W
     const P=(x,z)=>{const c=Math.cos(s.in),q=Math.sin(s.in);return[s.x+x*c+z*q,s.z-x*q+z*c]},pl=(n,x,z,a=0,t=wood,sc=1,dy=0,r=0)=>{const [X,Z]=P(x,z);put(ch,n,T4(X,H(X,Z)+dy,Z,s.in+a,sc),t);if(r)solid(X,Z,r)},fr=(x,z,h=2.2,k=1)=>{const [X,Z]=P(x,z);fire(X,H(X,Z)+h,Z,k,9)};
     const home=(d,n,front,k,sc=1)=>{const a=d*D,[hx,hz]=HOUSE[n],r=front+hz*sc,[X,Z]=P(Math.sin(a)*r,Math.cos(a)*r);house(K,ch,n,X,Z,s.in+a+Math.PI,mixHex(PAINT[(k+w+i)%4],wood),sc)};
     // the fire in the middle: here you rest
-    const D0=add(root,new THREE.CylinderGeometry(s.town?2.6:1.9,s.town?2.85:2.1,.34,24),st,s.x,s.h+.08,s.z);D0.castShadow=false;const b=s.town?2.1:1.6;put(ch,'brazier',T4(s.x,s.h+.22,s.z,0,b,b*.6));solid(s.x,s.z,s.town?1.9:1.4);fire(s.x,s.h+.22+b*.38,s.z,b,s.town?22:17,1.5);W.hearths.push([s.x,s.h+1,s.z,i]);
+    hearth(W,w,root,s.x,s.h-.04,s.z,s.town?2.65:1.95);const b=s.town?2.1:1.6;put(ch,'brazier',T4(s.x,s.h+.22,s.z,0,b,b*.6));solid(s.x,s.z,s.town?1.9:1.4);fire(s.x,s.h+.22+b*.38,s.z,b,s.town?22:17,1.5);W.hearths.push([s.x,s.h+1,s.z,i]);
     const hub=(x,z,n,sub,id,a,y)=>{const [X,Z]=P(x,z),g=K.hub(X,Z,n,sub,id,s.in+a,y);W.stations[W.stations.length-1].site=i;return g};
     hub(0,0,PLACES[w][i],'Rest and travel','rest',0,s.town?5:4.2);
     const board=(x,z,a)=>{const g=hub(x,z,'Hunt board','Monsters to track down','board',a,3.9);put(ch,'board',at(g,0,-1.5),wood);for(const q of[-1,0,1])sol(g,q*.9,-1.5,.55)};

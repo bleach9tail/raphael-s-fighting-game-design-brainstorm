@@ -100,6 +100,7 @@ By Lorc, Delapouite and other artists at https://game-icons.net. Licence: https:
 ## Free for everyone (CC0) and other thanks
 
 - Weapons (hammer, mace, long sword, katana, daggers), plants and surfaces: Poly Haven and ambientCG
+- Old flagstones on paths and squares: [Monastery Stone Floor](https://polyhaven.com/a/monastery_stone_floor); rocks, peaks and rune floors: [Marble Cliff 05](https://polyhaven.com/a/marble_cliff_05), both by Amal Kumar (Poly Haven)
 - Trees grown with EZ-Tree by Daniel Greenheck (MIT)
 - People, moves and sounds: Quaternius, Mesh2Motion, Kenney, Versilian Studios and the artists of OpenGameArt
 - New body moves (being hit, getting up, kneeling, village work) made with [NVIDIA MotionBricks](https://github.com/NVlabs/motionbricks) from key poses drawn for this game. The motion model is licensed by NVIDIA Corporation under the NVIDIA Open Model Agreement; it is not part of this game
