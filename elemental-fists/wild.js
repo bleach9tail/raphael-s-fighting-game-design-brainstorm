@@ -5,7 +5,7 @@ const TREED=PHONE?150:ULTRA?250:210;// from here on a tree is a picture
 // kinds: {num: tries in a tile, tree?: number of its picture, e: crowd entry, pick(rn,x,z,q): what it is, or nothing}
 function wild({W,w,root,kinds}){const g=LAND.g,n=g.n,at=g.at,TK=kinds.filter(k=>k.tree!=null);TK.forEach(k=>{k.e.forEach(e=>e.far=TREED)});
   // may something stand here? pad: how much room it needs
-  const free=(q,x,z,pad)=>{if(q.r<42+pad||q.r>EDGE+20||q.h<LIQ+.6||q.vd<(pad>=3?7:3)+pad||q.ad<(pad>=3?25:20)+pad||q.td<=3.6+pad||W.off(x,z))return false;for(const s of SITES)if(s.town&&Math.abs(x-s.x)<130&&Math.abs(z-s.z)<130){const [lx,lz]=inCity(s,x,z);if(lz<0&&lz>-(s.c.at+s.c.r+18)&&Math.abs(lx)<s.c.r+17)return false}return true};
+  const free=(q,x,z,pad)=>{if(q.r<42+pad||q.r>EDGE+20||q.h<LIQ+.6||q.vd<(pad>=3?7:3)+pad||q.ad<(pad>=3?25:20)+pad||q.td<=3.6+pad||q.kd<2+pad||W.off(x,z))return false;for(const s of SITES)if(s.town&&Math.abs(x-s.x)<130&&Math.abs(z-s.z)<130){const [lx,lz]=inCity(s,x,z);if(lz<0&&lz>-(s.c.at+s.c.r+18)&&Math.abs(lx)<s.c.r+17)return false}return true};
   const steep=(x,z,h)=>Math.sqrt((at(x+2,z).h-h)**2+(at(x,z+2).h-h)**2)/2;
   // deep woods in one place, open meadows in another
   const wood=(x,z,r)=>lerp(1,.12+2.1*smooth(.34,.62,n(x*.0042+50,z*.0042+20)),smooth(200,300,r));
@@ -30,5 +30,7 @@ function wild({W,w,root,kinds}){const g=LAND.g,n=g.n,at=g.at,TK=kinds.filter(k=>
   function paint(R,env){const sc=new THREE.Scene(),c=new THREE.PerspectiveCamera(10,1,5,900),T=W.T,old=R.getRenderTarget(),cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha(),au=R.shadowMap.autoUpdate,ac=R.autoClear,k0={...AIR.k};sc.environment=env;sc.fog=new THREE.Fog(0,1e6,2e6);AIR.k.x=AIR.k.w=0;const sun=new THREE.DirectionalLight(col(T.sun),T.sunI*.9),he=new THREE.HemisphereLight(col(T.hemi[0]),col(T.hemi[1]),T.hemi[2]);sun.position.set(.45,.75,.6);sc.add(sun,he);R.shadowMap.autoUpdate=false;R.autoClear=false;R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();
     TK.forEach((k,i)=>{const b=box[i],ms=k.far.map(([g,mt])=>{const o=solo(g,mt);sc.add(o);return o});const hh=(b.y1-b.y0)/2,D=Math.max(hh,b.R)*12;/* from far away, so that nothing looks bent */c.fov=2*Math.atan(hh/D)*180/Math.PI;c.aspect=b.R/hh;c.near=D*.5;c.far=D*2;c.position.set(0,(b.y0+b.y1)/2,D);c.lookAt(0,c.position.y,0);c.updateProjectionMatrix();rt.viewport.set(i*S,0,S,S);rt.scissor.set(i*S,0,S,S);rt.scissorTest=true;R.setRenderTarget(rt);R.render(sc,c);ms.forEach(o=>{sc.remove(o);o.dispose()})});
     rt.scissorTest=false;Object.assign(AIR.k,k0);R.setRenderTarget(old);R.setClearColor(cc,ca);R.shadowMap.autoUpdate=au;R.autoClear=ac;drawn=true;G.visible=true}
-  return{free,scatter,wood,steep,dispose(){rt.dispose();G.children.forEach(o=>o.geometry.dispose());m.dispose()},
+  // no pictures of trees in a circle any more
+  const bare=(x,z,r)=>{for(const m of G.children){const a=m.geometry.attributes.o;let c=0;for(let i=0;i<a.count;i++)if(dst2(a.array[i*4]-x,a.array[i*4+2]-z)<r){a.array[i*4+3]=0;c=1}if(c)a.needsUpdate=true}};
+  return{free,scatter,wood,steep,bare,dispose(){rt.dispose();G.children.forEach(o=>o.geometry.dispose());m.dispose()},
     tick(R,ms){if(job){const t=performance.now();do{if(job.next().done){job=null;break}}while(performance.now()-t<ms)}if(!drawn&&TK.every(k=>k.far.every(([,mt])=>!mt.map||!mt.map.wait||mt.map.ok)))paint(R,W.env.texture)}}}

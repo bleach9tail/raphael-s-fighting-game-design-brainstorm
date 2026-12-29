@@ -70,6 +70,7 @@ const NODE={},plantTree=t=>{for(const n of TREES[t]){n.tree=t;n.key=t+'.'+n.id;N
 const ITEMS={
   crystal:{n:'Crystal',ic:'crystal-shine',c:'#8fe3ff',d:'Pays for every power up. Creatures, crystal clusters and treasure chests hold them.'},
   herb:{n:'Healing herb',ic:'herbs-bundle',c:'#8fe07a',d:'Heals 35% of your health. Grows in the wild.',use:'Eat'},
+  stone:{n:'Stone',pl:'Stone',ic:'rune-stone',c:'#d2c6ae',d:'Builds your kingdom. Monsters, bosses, crates and treasures have it.'},
   treat:{n:'Beast treat',ic:'meat',c:'#ffb48a',d:'Gives the creature at your side a lot of experience.',use:'Feed'}
 };
 // crystals shine in the colour of the element they came from; a golden one is worth five

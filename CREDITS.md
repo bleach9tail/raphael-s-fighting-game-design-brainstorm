@@ -89,6 +89,7 @@ By Lorc, Delapouite and other artists at https://game-icons.net. Licence: https:
 - Trees grown with EZ-Tree by Daniel Greenheck (MIT)
 - People, moves and sounds: Quaternius, Mesh2Motion, Kenney, Versilian Studios and the artists of OpenGameArt
 - New body moves (being hit, getting up, kneeling, village work) made with [NVIDIA MotionBricks](https://github.com/NVlabs/motionbricks) from key poses drawn for this game. The motion model is licensed by NVIDIA Corporation under the NVIDIA Open Model Agreement; it is not part of this game
+- Voices of the storyteller, the Master, the traders and the villagers: made by computer with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (open voice model, Apache 2.0)
 - Camera movement: Camera Shakify recordings
 - Picture sharpening after AMD FidelityFX Super Resolution 1.0 (MIT)
 - three.js (MIT) and the fonts (SIL Open Font License): full texts in elemental-fists/web/lib/LICENSES.txt

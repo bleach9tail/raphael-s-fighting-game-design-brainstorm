@@ -1,0 +1,173 @@
+# What the voices say. id | voice | text. Made into elemental-fists/assets/voice.mp3 by make.py. A [name](spelling) shows how to say a hard name.
+# ---- the storyteller: one line for every boss ----
+b0_0|n|The Jackalope King. A small crown, and very sharp horns.
+b0_1|n|The Kodama Giant. The forest itself has woken up.
+b0_2|n|Barghest. When it howls, every candle goes out.
+b0_3|n|The Blueflame Dragon. Its fire burns cold and bright.
+b0_4|n|The Forest Troll. It was sleeping. You woke it.
+b0_5|n|The Kelpie. A horse made of deep, dark water.
+b0_6|n|The Basilisk. Whatever you do, keep moving.
+b0_7|n|The Stymphalian Bird. Its feathers are made of bronze.
+b0_8|n|Arachne. She has been waiting in her web.
+b0_9|n|The Nemean Lion. No blade ever broke its golden skin.
+b0_10|n|Leshy. The guardian of the old woods.
+b0_11|n|The Erymanthian Boar. It runs through walls.
+b0_12|n|Amphisbaena. Two heads, and both of them see you.
+b0_13|n|The Griffin. King of the sky, and king of the hunt.
+b0_14|n|The Minotaur. He has never lost in his own maze.
+b0_15|n|The Ceryneian Hind. Faster than any arrow.
+b0_16|n|The Hippogriff. Bow, or be blown away.
+b0_17|n|Jorogumo. A beautiful song, and a deadly thread.
+b0_18|n|The Cyclops. One eye, and it is looking at you.
+b0_19|n|The Qilin. Gentle to the kind. Terrible to the cruel.
+b0_20|n|The Lindworm. It circles the mountain, again and again.
+b0_21|n|The Manticore. Watch the tail.
+b0_22|n|The Thunderbird. Every beat of its wings is a storm.
+b0_23|n|The Green Man. As old as the first tree.
+b0_24|n|The Lernaean Hydra. Lord of the Greenwood. Cut one head, and two more will answer.
+b1_0|n|The Salamander. It swims in lava like a fish in a pond.
+b1_1|n|The Hellhound. You will smell the smoke before you see it.
+b1_2|n|The Flame Imp Lord. Small, angry, and on fire.
+b1_3|n|Karkinos. A crab as big as a castle gate.
+b1_4|n|Kasha. The cat that rides on burning clouds.
+b1_5|n|Cherufe. It was born inside a volcano.
+b1_6|n|The Firebird. One feather can light up the night.
+b1_7|n|Orthrus. Two heads, twice as hungry.
+b1_8|n|Zmey. A dragon with a very long memory.
+b1_9|n|The Oni. He laughs before every fight.
+b1_10|n|Girtablilu. Half warrior, half scorpion.
+b1_11|n|The Chimera. Lion, goat and snake, all in one bad mood.
+b1_12|n|Khalkotauroi. A bull of bronze, with fire in its breath.
+b1_13|n|Mushussu. The dragon that guarded the gates of Babylon.
+b1_14|n|Cacus. The giant who breathes smoke.
+b1_15|n|The Vermilion Bird. The fire of the south.
+b1_16|n|Nian. It comes only once a year. Today is that day.
+b1_17|n|The Ifrit. Made of smokeless fire.
+b1_18|n|Balaur. The ground shakes when it wakes.
+b1_19|n|Talos. A giant of bronze who never sleeps.
+b1_20|n|Cerberus. Three heads. One gate. Nobody passes.
+b1_21|n|The Phoenix. It falls, and it rises again.
+b1_22|n|Typhon. The father of all monsters.
+b1_23|n|Surtr. His sword will burn the world.
+b1_24|n|Fafnir. Lord of Emberfall. He sleeps on a mountain of gold.
+b2_0|n|Ratatoskr. The fastest messenger of the great tree.
+b2_1|n|The Yeti. Those were not your footprints.
+b2_2|n|Qiqirn. You hear it breathing in the snow.
+b2_3|n|Tizheruk. Something moves under the ice.
+b2_4|n|Tsuchigumo. The spider that waits below the ground.
+b2_5|n|Amarok. The lone wolf. It needs no pack.
+b2_6|n|Vedrfolnir. The hawk that sees nine worlds.
+b2_7|n|The Ice Golem. Cold hands, and no heart.
+b2_8|n|Gullinbursti. The boar with golden bristles.
+b2_9|n|The Tatzelwurm. Half cat, half snake, and very grumpy.
+b2_10|n|Grendel. He hates the sound of singing.
+b2_11|n|Eikthyrnir. All the rivers flow from its antlers.
+b2_12|n|The Draugr King. He still wants his crown.
+b2_13|n|The Snow Lion. Its roar can move the clouds.
+b2_14|n|Akhlut. A whale in the sea. A wolf on the land.
+b2_15|n|Hraesvelgr. The wind comes from its wings.
+b2_16|n|Audhumla. Older than the first winter.
+b2_17|n|The Frost Jotunn. Winter follows wherever he walks.
+b2_18|n|Lyngbakr. You thought it was an island.
+b2_19|n|Cetus. The sea sent its strongest.
+b2_20|n|Sleipnir. Eight legs, faster than the wind.
+b2_21|n|Garm. The hound at the end of the road.
+b2_22|n|Hrimthurs. The giant who builds with mountains.
+b2_23|n|Nidhogg. It chews on the roots of the world.
+b2_24|n|Fenrir. Lord of Frosthollow. No chain could ever hold him.
+b3_0|n|Raiju. The beast inside the lightning.
+b3_1|n|The Gargoyle King. Stone by day. Not today.
+b3_2|n|The Nue. A strange cry in the dark clouds.
+b3_3|n|Anzu. The thief of the storm.
+b3_4|n|Pixiu. It eats gold, and it is still hungry.
+b3_5|n|The Tengu. Master of the sword and the wind.
+b3_6|n|Ophiotaurus. Half bull, half snake, all trouble.
+b3_7|n|The Sphinx. Answer her with your fists.
+b3_8|n|Garuda. The golden king of birds.
+b3_9|n|The Black Tortoise. Slow, until it is not.
+b3_10|n|Amaru. The serpent that brings the rain.
+b3_11|n|Lamassu. The guardian with a thousand years of patience.
+b3_12|n|The Gorgon. Do not look into her eyes.
+b3_13|n|The White Tiger. Silent as falling snow.
+b3_14|n|Argus. A hundred eyes. You cannot hide.
+b3_15|n|The Simurgh. She has seen the world end three times.
+b3_16|n|Scylla. Many heads, and every one is hungry.
+b3_17|n|The Nine-Tailed Fox. Every tail holds a different trick.
+b3_18|n|Bakunawa. The dragon that swallowed the moon.
+b3_19|n|The Roc. Its shadow covers whole villages.
+b3_20|n|Hecatoncheires. He has more fists than you.
+b3_21|n|The Kirin. Lightning walks beside it.
+b3_22|n|The Azure Dragon. The spring storm of the east.
+b3_23|n|Ziz. Its wings can hide the sun.
+b3_24|n|Bahamut. Lord of the Stormspire. The last, and the greatest of them all.
+# ---- the storyteller: worlds, victories, defeats, your kingdom ----
+w0|n|The Greenwood. Where every tree has a story, and every shadow has teeth. Your journey begins here.
+w1|n|Emberfall. The mountains bleed fire, and the old dwarf halls still glow. Step carefully.
+w2|n|Frosthollow. The white kingdom, where even the wind is frozen. Only the brave stay warm.
+w3|n|The Stormspire. The city above the clouds. Here the greatest monsters of all are waiting.
+win1|n|It is done.
+win2|n|A mighty victory!
+win3|n|They will sing about this one.
+win4|n|And the monster fell.
+win5|n|Well fought, champion.
+lose1|n|Every hero falls. The great ones get up again.
+lose2|n|Not today. But soon.
+lose3|n|Rest. Train. Then come back stronger.
+lose4|n|So close. Try again.
+tame1|n|It trusts you now.
+tame2|n|A new friend walks beside you.
+rare|n|And this one keeps its full, giant size!
+reb|n|You are reborn. Stronger than ever before.
+save1|n|The village is free!
+save2|n|The people can come home.
+won|n|You have found a wonder of the world.
+k0|n|Here, a new kingdom begins.
+k1|n|Your camp is now a village.
+k2|n|Your village has grown into a town.
+k3|n|Look at it. Your town is now a city.
+k4|n|All hail! Your city is now a kingdom!
+bell|n|The bell is ringing. Protect your banner!
+last|n|This is the last wave. Hold on!
+kwin|n|Your kingdom stands!
+# ---- the Master ----
+m1|m|Ah, there you are. Show me what you have learned.
+m2|m|Your crystals hold power. Use them well.
+m3|m|Strong fists are good. A calm mind is better.
+m4|m|Wait for the moment. Then strike.
+m5|m|Train a little every day, and mountains will move.
+# ---- traders ----
+t1|t|Come closer! Only the best things here.
+t2|t|A good price, just for you.
+t3|t|Herbs, weapons, whatever you need.
+t4|t|Come back soon, my friend!
+# ---- people in the villages: five voices, eight lines each ----
+p0_1|a|Hello, champion! Good to see you.
+p0_2|a|The farther you travel, the stronger the monsters get.
+p0_3|a|I can sleep again, now that you are here.
+p0_4|a|Have you seen the floating islands? The wind can carry you up there.
+p0_5|a|Is that your creature? It is beautiful!
+p0_6|a|Sit down for a moment. The fire is warm.
+p1_1|b|Well, look who it is!
+p1_2|b|I heard a roar last night. A big one.
+p1_3|b|Ring the bell if monsters come. No, wait. You are the one who fights them.
+p1_4|b|A good weapon needs good care. Visit the forge.
+p1_5|b|My arms hurt, but the wall is finally finished.
+p1_6|b|Climb the watch tower. You can see the whole land from up there.
+p2_1|c|You are the one who beat the giant, right?
+p2_2|c|One day I want to ride a dragon too.
+p2_3|c|There is a shortcut on the race track. But I will not tell you where!
+p2_4|c|Water puts out fire. That is what I learned today.
+p2_5|c|Can you do that punch again? Please?
+p2_6|c|I counted all the towers. Twice!
+p3_1|d|Welcome, traveler. Welcome.
+p3_2|d|When I was young, there were even more monsters.
+p3_3|d|The old ruins still hide treasure. And a guard.
+p3_4|d|Drink something before you fight. That is my advice.
+p3_5|d|A shrine makes your heart stronger. Never walk past one.
+p3_6|d|I have seen four worlds. This one is home.
+p4_1|e|Good day! What a sky.
+p4_2|e|Thank you for keeping us safe.
+p4_3|e|If a monster glows, step aside and strike back.
+p4_4|e|I planted flowers by the gate. Mind your boots!
+p4_5|e|They say every boss can become a friend.
+p4_6|e|You look strong today.

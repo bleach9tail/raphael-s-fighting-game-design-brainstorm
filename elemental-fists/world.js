@@ -27,6 +27,8 @@ function crowd(root){const E=[],fr=new THREE.Frustum(),pm=new THREE.Matrix4(),vc
       const rec=M=>{const c=new THREE.Vector3(0,cy,0).applyMatrix4(M);return{M,x:c.x,y:c.y,z:c.z,r:R*M.getMaxScaleOnAxis()}},P=mats.map(rec);
       const NS=Math.min(N,cap?400:1e9),e={P,L:levels.map(l=>({to:l.to,max:Math.min(l.max||1e9,N),I:l.parts.map(([g,m])=>mk(g,m,Math.min(l.max||1e9,N)))})),S:shadow&&{n:NS,r:(shadow.r||40)*(TOP?1.55:1),I:shadow.parts.map(([g,m])=>mk(g,m,NS,true))},
         put(M,tag){if(e.P.length>=N)return null;const p=rec(M);p.tag=tag;e.P.push(p);near=-1;return p}};E.push(e);return e},
+    // something here has moved
+    touch(){near=-1},
     // a tile is gone, and everything on it
     drop(tag){for(const e of E)if(e.P.some(p=>p.tag===tag))e.P=e.P.filter(p=>p.tag!==tag);near=-1},
     update(cam,x,z){if(near===QUAL.near&&cam.position.distanceToSquared(lp)<1&&1-Math.abs(cam.quaternion.dot(lq))<.0004)return;near=QUAL.near;lp.copy(cam.position);lq.copy(cam.quaternion);vc.fov=Math.min(150,cam.fov+9);vc.aspect=cam.aspect;vc.near=.1;vc.far=900;vc.updateProjectionMatrix();vc.matrixWorldInverse.copy(cam.matrixWorld).invert();fr.setFromProjectionMatrix(pm.multiplyMatrices(vc.projectionMatrix,vc.matrixWorldInverse));
@@ -68,7 +70,7 @@ function buildWorld(scene,w,S,pmrem,at){FLD=[.8,.06,0,.8][w];
     glowAt(x,H(x,z)+3,z,46,gl[0],.55);for(let i=0;i<9;i++){const a=i/9*TAU,R=rnd(16,30);glowAt(x+Math.sin(a)*R,H(x,z)+3,z+Math.cos(a)*R,14,gl[i%2],.5)}}
   // ---- younger forest ----
   const bk=(t,c)=>new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.06,roughness:.95,color:c}),lf=(t,o)=>leafMat(t,T.leaf[0],T.leaf[1],{tree:true,...o});let tn=3;
-  const young=(kind,num,s,pad,leaf,bark)=>{const V=treeSet(kind),bush=kind==='bush',f=[[V.bf,bark],[V.lf,leaf]],e=C2.add([],[{to:()=>bush?QUAL.near*.45:QUAL.near,max:TOP?120:40,parts:[[V.b,bark],[V.l,leaf]]},{parts:f}],{r:34,parts:f},Math.round(num*(bush?90:170)));if(bush)e.far=170;many(num,pad,s,e,{sink:bush?.05:.15,...(bush?{}:{tree:tn++,far:f})})},qy=PHONE?.7:TOP?1:.75;
+  const young=(kind,num,s,pad,leaf,bark)=>{const V=treeSet(kind),bush=kind==='bush',f=[[V.bf,bark],[V.lf,leaf]],e=C2.add([],[{to:()=>bush?QUAL.near*.45:QUAL.near,max:TOP?120:40,parts:[[V.b,bark],[V.l,leaf]]},{parts:f}],{r:34,parts:f},Math.round(num*(bush?90:170)));if(bush)e.far=170;else if(!W.kTree){W.kTree=C2.add([],[{to:()=>QUAL.near,parts:[[V.b,bark],[V.l,leaf]]},{parts:f}],{r:34,parts:f},60);W.kTree.far=900}many(num,pad,s,e,{sink:bush?.05:.15,...(bush?{}:{tree:tn++,far:f})})},qy=PHONE?.7:TOP?1:.75;
   if(w===0){young('oak',4*qy,[.9,1.7],1,lf(A.oak,{c:T.leaf2[0]}),bk(A.bark,0xc0b098));young('ash',3*qy,[.9,1.6],1,lf(A.ash,{c:T.leaf2[1]}),bk(A.bark,0xb0a088));young('bush',9*qy,[.7,1.6],-1.6,lf(A.ash,{c:0x3fa08a}),bk(A.bark,0x907860))}
   else if(w===2)young('pine',11*qy,[.8,2.1],.5,lf(A.pine,{snow:1}),bk(A.bark2,0xb0a8a8));
   else if(w===1){young('ash',4*qy,[.8,1.6],0,lf(A.ash,{c:0xffa030,glow:0xff5a10}),bk(A.bark,0x4a3c38));young('aspen',3*qy,[.8,1.5],0,lf(A.aspen,{c:0xff7a20,glow:0xff4a10}),bk(A.bark2,0x4e3c36))}

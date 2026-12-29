@@ -8,6 +8,8 @@ A 3D fighting game. Train your fists, beat giant mythical bosses with punches, w
 - Watch towers that uncover the map, shrines that make you healthier for good, ruins with guarded treasure, and one wonder per world that you see from everywhere
 - A big map you can open any time, to see where you have been and to travel
 - Your home is a small village where the creatures you tamed live
+- Build your own kingdom in every world: houses, towers, a castle and a great wall, with your own flag. It grows from a camp to a kingdom, people move in and it earns things for you
+- Ring the war bell and defend your kingdom against waves of monsters, with your towers shooting beside you
 - 5 elements: water, fire, lightning, wind and nature, each with its own moves
 - 6 kinds of weapons with their own stats, upgrades and an element on the blade
 - Glide with a cloth wing, ride columns of wind up to floating islands and find the treasure there
@@ -17,6 +19,8 @@ A 3D fighting game. Train your fists, beat giant mythical bosses with punches, w
 - Fire spreads through dry grass. Water puts it out
 - Tame a boss after you beat it. Some join you at full size, and you can saddle and ride those
 - Works with a PS5 or Xbox controller, or with mouse and keyboard
+
+![A kingdom you built yourself, one in each world](pictures/kingdoms.jpg)
 
 ![The great gates in the mountains of the four worlds](pictures/mountain-gates.jpg)
 

@@ -1,0 +1,8 @@
+// what the building bar and the kingdom page look like, on top of a finished picture: node kingui.js world picture.jpg
+const fs=require('fs'),[,,w='0',pic='shots/ku_kui.jpg']=process.argv;require('./kit')(+w,async p=>{const bg='data:image/jpeg;base64,'+fs.readFileSync(__dirname+'/'+pic,'base64');
+ const snap=async n=>{await p.waitForTimeout(500);await p.screenshot({path:__dirname+`/shots/kui_${n}.jpg`,type:'jpeg',quality:90});console.log('shot',n)};
+ await p.evaluate(async bg=>{document.getElementById('wait').hidden=true;const c=document.getElementById('c');c.style.visibility='hidden';const i=new Image();i.src=bg;i.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0';c.after(i);await i.decode();G3.UI.menu('king');await zz(300)},bg);await snap('none');
+ await p.evaluate(async()=>{const K=G3.KING,S=G3.S();G3.close();S.king={};const [x,z]=KSPOT[S.world];LAND.fill(x,z,150);at(x,z,0);K.found();await zz(700);go(1);S.items.stone=248;const k=K.k;P=G3.P;P.p.set(k.x+3,k.h,k.z+4);K.build();K.show('cot');go(1)});await snap('home');
+ await p.evaluate(async()=>{const K=G3.KING;for(const t of['wall','joy','grand','work'])0;K.show('cwall');go(.3)});await snap('wall');
+ await p.evaluate(async()=>{G3.KING.show('stall');go(.3)});await snap('work');await p.evaluate(async()=>{G3.KING.show('lamp');go(.3)});await snap('joy');await p.evaluate(async()=>{G3.KING.show('keep');go(.3)});await snap('grand');
+ await p.evaluate(async()=>{const K=G3.KING,k=K.k;for(let d=9;d<20;d+=2)for(let a=0;a<6.2;a+=.6)for(const t of['cot','stall'])if(k.b.length<8&&!K.fits(t,k.x+Math.sin(a)*d,k.z+Math.cos(a)*d,a+Math.PI))K.at(t,k.x+Math.sin(a)*d,k.z+Math.cos(a)*d,a+Math.PI);K.done();G3.UI.menu('king');await zz(300)});await snap('page')},{W:1280,H:720});

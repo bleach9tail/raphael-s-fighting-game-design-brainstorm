@@ -28,8 +28,14 @@ const ROADS=(()=>{const road=(a,b,pass)=>({a,b,ux:b.x-a.x,uz:b.z-a.z,l:(b.x-a.x)
 const NEAR=(()=>{const N=36,G=[...Array(N*N)].map(()=>({S:[],A:[],V:[]})),none={S:[],A:[],V:[]},R=130+71;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i-N/2+.5)*100,z=(j-N/2+.5)*100,c=G[j*N+i];for(const s of ROADS){const t=clamp(((x-s.a.x)*s.ux+(z-s.a.z)*s.uz)/s.l,0,1);if(Math.hypot(x-s.a.x-s.ux*t,z-s.a.z-s.uz*t)<R)c.S.push(s)}for(const a of ARENAS)if(Math.hypot(x-a.x,z-a.z)<R)c.A.push(a);for(const s of SITES)if(Math.hypot(x-s.x,z-s.z)<R+(s.town?200:20))c.V.push(s)}
   return (x,z)=>{const i=Math.floor(x/100)+N/2,j=Math.floor(z/100)+N/2;return i<0||j<0||i>=N||j>=N?none:G[j*N+i]}})();
 
+// the land of your own kingdom in this world: {x,z,h,r, P: its paths [ax,az,bx,bz], F: circles with a building on them}
+let REALM=null;
+// the grass on your land is kept short
+const mown=q=>q.kd<3?lerp(.45,1,smooth(-3,3,q.kd)):1;
+// how much of a spot is path or under a building (0..1)
+const realmPath=(x,z)=>{const R=REALM;let d=dst2(x-R.x,z-R.z)-4.6;for(const [ax,az,bx,bz] of R.P){const ux=bx-ax,uz=bz-az,t=clamp(((x-ax)*ux+(z-az)*uz)/(ux*ux+uz*uz+.001),0,1);d=Math.min(d,dst2(x-ax-ux*t,z-az-uz*t))}for(const [u,v,r] of R.F)d=Math.min(d,dst2(x-u,z-v)-r+1.6);return d};
 // the shape of one world: at(x,z) works out one spot
-function landOf(w){const n=noise2(w*13+3),amp=[17,20,22,20][w],q={h:0,td:0,th:0,ad:0,vd:0,hill:0};
+function landOf(w){const n=noise2(w*13+3),amp=[17,20,22,20][w],q={h:0,td:0,th:0,ad:0,vd:0,hill:0,kd:0};
   // highlands far from home
   const high=(x,z)=>smooth(.42,.7,n(x*.0021+31,z*.0021+77))*34*smooth(225,330,Math.hypot(x,z));
   const base=(x,z)=>Math.max(LIQ+1.7,(n(x*.02,z*.02)-.36)*9+high(x,z)*.85);
@@ -56,6 +62,8 @@ function landOf(w){const n=noise2(w*13+3),amp=[17,20,22,20][w],q={h:0,td:0,th:0,
     if(vs&&vs.town){const s=vs,C=s.c,[lx,lz]=inCity(s,x,z);if(lz<0&&lz>-300&&Math.abs(lx)<200){const S=s.h,hp=S+C.up,dP=dst2(lx,lz+C.at);
         if(s.i>3){const r2=1-Math.abs(n(x*.021+9,z*.021)*2-1);h+=smooth(s.great?165:125,15,dst2(lx*.85,lz+C.at+62))*(s.great?78:52)*(.62+.75*r2)*smooth(-24,-62,lz)}
         if(lz>-120&&Math.abs(lx)<76){const dc=dst2(lx,lz+Math.min(C.at,Math.max(0,-lz)));let k=lz>-C.at?lerp(hp,S,smooth(C.r,C.r+2.4,dP)):hp;const rt=clamp((C.foot-lz)/10.8,0,1);if(lz<C.foot+1&&lz>-C.at)k=lerp(S+C.up*rt-.12,k,rt<1?smooth(3.9,5.2,Math.abs(lx)):1);if(lz<-s.r*.7){h=lerp(k,h,smooth(C.r+4.5,C.r+22.5,dc));vd=Math.min(vd,dP-C.r)}}}}
+    // your kingdom lies on level ground
+    q.kd=1e3;if(REALM){const d=q.kd=dst2(x-REALM.x,z-REALM.z)-REALM.r;if(d<34)h=lerp(REALM.h,h,smooth(1,34,d))}
     q.h=h;q.td=td;q.th=th;q.ad=ad;q.vd=vd;q.r=r;return q}
   return{w,n,at,base}}
 
@@ -75,20 +83,20 @@ let FLD=.8;const HW=(x,z)=>Math.max(H(x,z),LIQ-FLD);
 const grade=(x,z)=>[(H(x+.8,z)-H(x-.8,z))/1.6,(H(x,z+.8)-H(x,z-.8))/1.6];
 
 // how the ground looks at a spot: path, rock, wood (0..1), from the numbers of at()
-const looks=(n,q,x,z,ny)=>{const r=q.r;return[Math.max(q.td<9?smooth(3.6,1.5,q.td+n(x*.2,z*.2)*2-1)*.9:0,q.ad<19?smooth(18.5,14,q.ad)*.8:0,q.vd<7?smooth(2.5,-4,q.vd+n(x*.17,z*.17)*7-3.5)*.85:0,r<44?smooth(38.5,31,r+n(x*.17,z*.17)*9-4.5)*.8:0,r<62?smooth(14,11.5,Math.abs(x))*smooth(-9,-13,z)*smooth(-59,-55,z)*.9:0),1-smooth(.66,.88,ny),smooth(.38,.6,n(x*.016+11,z*.016+90))]};
+const looks=(n,q,x,z,ny)=>{const r=q.r;return[Math.max(q.td<9?smooth(3.6,1.5,q.td+n(x*.2,z*.2)*2-1)*.9:0,q.ad<19?smooth(18.5,14,q.ad)*.8:0,q.vd<7?smooth(2.5,-4,q.vd+n(x*.17,z*.17)*7-3.5)*.85:0,q.kd<40?smooth(2.3,1.1,realmPath(x,z)+n(x*.2,z*.2)*1.6-.8)*.88:0,r<44?smooth(38.5,31,r+n(x*.17,z*.17)*9-4.5)*.8:0,r<62?smooth(14,11.5,Math.abs(x))*smooth(-9,-13,z)*smooth(-59,-55,z)*.9:0),1-smooth(.66,.88,ny),smooth(.38,.6,n(x*.016+11,z*.016+90))]};
 {const N=TC+1,B=TC+7,V=N*N+4*N;
   // three levels of detail that share their points, each with a skirt that hides the seams
   const IX=[1,2,4].filter(s=>TC%s===0).map(s=>{const I=[],p=(i,j)=>j*N+i;for(let j=0;j<TC;j+=s)for(let i=0;i<TC;i+=s){const a=p(i,j),b=p(i+s,j),c=p(i,j+s),d=p(i+s,j+s);I.push(a,c,b,b,c,d)}
     [[i=>p(i,0),1],[i=>p(i,TC),0],[i=>p(0,i),0],[i=>p(TC,i),1]].forEach(([f,rev],e)=>{for(let i=0;i<TC;i+=s){const a=f(i),b=f(i+s),c=N*N+e*N+i,d=c+s;rev?I.push(a,b,c,b,d,c):I.push(a,c,b,b,c,d)}});return new THREE.BufferAttribute(new Uint16Array(I),1)});
   const HB=new Float32Array(B*B),PB=new Float32Array(N*N*4);
   // works one tile out, a few rows at a time, so nothing ever stutters
-  function* make(ti,tj){const g=LAND.g,n=g.n;for(let j=0;j<B;j++){for(let i=0;i<B;i++){const x=(ti*TC+i-3)*CELL,z=(tj*TC+j-3)*CELL,q=g.at(x,z);HB[j*B+i]=q.h;if(i>2&&j>2&&i<B-3&&j<B-3){const k=((j-3)*N+i-3)*4;const l=looks(n,q,x,z,1);PB[k]=l[0];PB[k+1]=l[2];PB[k+2]=q.r<25.5||q.vd<-6||z<-12&&z>-60&&Math.abs(x)<12.5?0:1;PB[k+3]=n(x*.05,z*.05)}}if(j%3===2)yield}
+  function* make(ti,tj,again){const g=LAND.g,n=g.n;for(let j=0;j<B;j++){for(let i=0;i<B;i++){const x=(ti*TC+i-3)*CELL,z=(tj*TC+j-3)*CELL,q=g.at(x,z);HB[j*B+i]=q.h;if(i>2&&j>2&&i<B-3&&j<B-3){const k=((j-3)*N+i-3)*4;const l=looks(n,q,x,z,1);PB[k]=l[0];PB[k+1]=l[2];PB[k+2]=q.r<25.5||q.vd<-6||z<-12&&z>-60&&Math.abs(x)<12.5?0:mown(q);PB[k+3]=n(x*.05,z*.05)}}if(j%3===2)yield}
     const sl=slotOf(ti,tj);let t=LAND.T[sl];if(!t){const G=new THREE.BufferGeometry();t=LAND.T[sl]={h:new Float32Array(N*N),k:new Uint8Array(N*N*4),G,o:null,l:-1,sl};const A=(nm,a,s,u)=>{const b=new THREE.BufferAttribute(a,s,u);b.setUsage(THREE.DynamicDrawUsage);G.setAttribute(nm,b)};A('position',new Float32Array(V*3),3);A('normal',new Int16Array(V*4),4,true);A('color',new Uint8Array(V*3),3,true);A('mk',new Uint8Array(V*4),4,true);G.boundingSphere=new THREE.Sphere();G.setIndex(IX[0]);const m=new THREE.Mesh(G,LAND.mat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.keep=true;t.o=m;LAND.root.add(m)}
-    else if(LAND.off&&t.key!==undefined)LAND.off(t);
+    else if(LAND.off&&t.key!==undefined&&!again)LAND.off(t);
     const P=t.G.attributes.position.array,M=t.G.attributes.normal.array,C=t.G.attributes.color.array,K=t.G.attributes.mk.array;let lo=1e9,hi=-1e9;
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,b=(j+3)*B+i+3,h=HB[b],x=(ti*TC+i)*CELL,z=(tj*TC+j)*CELL;t.h[k]=h;lo=Math.min(lo,h);hi=Math.max(hi,h);let nx=HB[b-1]-HB[b+1],nz=HB[b-B]-HB[b+B],ny=2*CELL;const l=1/Math.hypot(nx,ny,nz);nx*=l;ny*=l;nz*=l;
       const ao=clamp(.5+(h-(HB[b-3]+HB[b+3]+HB[b-3*B]+HB[b+3*B])/4)*.09,.3,.62),c=ao*(.86+.28*PB[k*4+3])*255,path=PB[k*4],rock=1-smooth(.66,.88,ny),wood=PB[k*4+1],grow=(1-smooth(.15,.5,path))*(1-smooth(.25,.6,rock))*smooth(LIQ+.35,LIQ+.9,h)*PB[k*4+2];
-      P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;M[k*4]=nx*32767;M[k*4+1]=ny*32767;M[k*4+2]=nz*32767;C[k*3]=c;C[k*3+1]=c;C[k*3+2]=c*.98;t.k[k*4]=K[k*4]=path*255;t.k[k*4+1]=K[k*4+1]=rock*255;t.k[k*4+2]=K[k*4+2]=wood*255;K[k*4+3]=255;t.k[k*4+3]=grow*255}
+      P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;M[k*4]=nx*32767;M[k*4+1]=ny*32767;M[k*4+2]=nz*32767;C[k*3]=c;C[k*3+1]=c;C[k*3+2]=c*.98;t.k[k*4]=K[k*4]=path*255;t.k[k*4+1]=K[k*4+1]=rock*255;t.k[k*4+2]=K[k*4+2]=wood*255;K[k*4+3]=/* 0 on your own land: no lava runs there */PB[k*4+2]?clamp((PB[k*4+2]-.45)/.55,0,1)*255:255;t.k[k*4+3]=grow*255}
     for(let e=0;e<4;e++)for(let i=0;i<N;i++){const s=e===0?i:e===1?TC*N+i:e===2?i*N:i*N+TC,d=N*N+e*N+i;P[d*3]=P[s*3];P[d*3+1]=P[s*3+1]-4;P[d*3+2]=P[s*3+2];for(let c=0;c<4;c++){M[d*4+c]=M[s*4+c];K[d*4+c]=K[s*4+c];if(c<3)C[d*3+c]=C[s*3+c]}}
     for(const a in t.G.attributes)t.G.attributes[a].needsUpdate=true;const s=t.G.boundingSphere;s.center.set((ti+.5)*TS,(lo+hi)/2-2,(tj+.5)*TS);s.radius=Math.hypot(TS*.71,(hi-lo)/2+2);t.key=tkey(ti,tj);t.ti=ti;t.tj=tj;
     yield;// the same numbers for the graphics chip: heights, what grows, and how deep the water is
@@ -101,20 +109,28 @@ const looks=(n,q,x,z,ny)=>{const r=q.r;return[Math.max(q.td<9?smooth(3.6,1.5,q.t
   LAND.open=(w,R,root,mats)=>{if(!LAND.D){const q=TC*TC;LAND.D={h:new Float32Array(GN*GN),k:new Uint8Array(GN*GN*4),d:new Uint8Array(GN*GN),w:new Uint8Array(WN*WN)};LAND.S={h:new Float32Array(q),k:new Uint8Array(q*4),d:new Uint8Array(q)};const D=LAND.D,S=LAND.S,F=THREE.FloatType,U=THREE.UnsignedByteType,NF=THREE.NearestFilter,LF=THREE.LinearFilter;
       TXH.value=tex(D.h,GN,THREE.RedFormat,F,NF);TXK.value=tex(D.k,GN,THREE.RGBAFormat,U,LF);TXD.value=tex(D.d,GN,THREE.LuminanceFormat,U,LF);TXW.value=tex(D.w,WN,THREE.LuminanceFormat,U,NF);LAND.X={h:tex(S.h,TC,THREE.RedFormat,F,NF),k:tex(S.k,TC,THREE.RGBAFormat,U,LF),d:tex(S.d,TC,THREE.LuminanceFormat,U,LF),g:tex(new Uint8Array(GLB*GLB*4),GLB,THREE.RGBAFormat,U,LF)}}
     LAND.close();LAND.w=w;LAND.R=R;LAND.root=root;LAND.mat=mats[0];LAND.g=landOf(w);LAND.live=false;LAND.far=far(mats[1]);root.add(LAND.far)};
-  LAND.close=()=>{for(const t of LAND.T)if(t){t.G.setIndex(null);t.G.dispose()}LAND.T=[];LAND.todo=null;LAND.on=LAND.off=null;LAMPS.clear();DIM.clear();if(LAND.far){LAND.far.children.forEach(m=>m.geometry.dispose());LAND.far=null}};
+  LAND.close=()=>{for(const t of LAND.T)if(t){t.G.setIndex(null);t.G.dispose()}LAND.T=[];LAND.todo=null;LAND.on=LAND.off=null;LAMPS.clear();DIM.clear();PNT.clear();if(LAND.far){LAND.far.children.forEach(m=>m.geometry.dispose());LAND.far=null}};
   // everything around a spot at once: when a world opens or you travel
   LAND.fill=(x,z,r=1e9)=>{if(LAND.todo)while(!LAND.todo.next().done);LAND.cx=Math.round(x/TS);LAND.cz=Math.round(z/TS);LAND.todo=null;for(let j=-WN/2;j<WN/2;j++)for(let i=-WN/2;i<WN/2;i++){const a=LAND.cx+i,b=LAND.cz+j,t=LAND.T[slotOf(a,b)];if(t&&t.key===tkey(a,b)||Math.hypot((a+.5)*TS-x,(b+.5)*TS-z)>r)continue;for(const _ of make(a,b));}mask()};
   // a little more land every frame, the nearest missing tile first
   LAND.tick=(x,z,ms=1.6)=>{const T0=performance.now();if(Math.abs(x/TS-LAND.cx)>.65||Math.abs(z/TS-LAND.cz)>.65){const far=Math.hypot(x/TS-LAND.cx,z/TS-LAND.cz)>3;LAND.cx=Math.round(x/TS);LAND.cz=Math.round(z/TS);if(far)LAND.fill(x,z,130);mask()}
     do{if(!LAND.todo){let b=null,bd=1e9;for(let j=-WN/2;j<WN/2;j++)for(let i=-WN/2;i<WN/2;i++){const a=LAND.cx+i,c=LAND.cz+j,t=LAND.T[slotOf(a,c)];if(t&&t.key===tkey(a,c))continue;const d=Math.hypot((a+.5)*TS-x,(c+.5)*TS-z);if(d<bd){bd=d;b=[a,c]}}if(!b)break;LAND.todo=make(...b)}if(LAND.todo.next().done)LAND.todo=null}while(performance.now()-T0<ms);
-    for(let n=0;DIM.size&&n<2;){const k=DIM.values().next().value,t=LAND.T.find(t=>t&&t.key===k);DIM.delete(k);if(t){glowTile(t);n++}}
+    for(let n=0;DIM.size&&n<2;){const k=DIM.values().next().value,t=LAND.T.find(t=>t&&t.key===k);DIM.delete(k);if(t){glowTile(t);n++}}LAND.painted();
     const k=PHONE?.5:ULTRA?1.35:1;for(const t of LAND.T)if(t){const d=Math.hypot(clamp(x,t.ti*TS,t.ti*TS+TS)-x,clamp(z,t.tj*TS,t.tj*TS+TS)-z),l=Math.min(IX.length-1,d>150*k?2:d>75*k?1:0);if(l!==t.l){t.l=l;t.G.setIndex(IX[l])}}
     return!!LAND.todo};
+  // the paths have changed: paint the tiles around a spot again, one a frame
+  const PNT=new Set();LAND.paint=(x,z,r)=>{for(const t of LAND.T)if(t&&t.key!==undefined&&dst2(clamp(x,t.ti*TS,t.ti*TS+TS)-x,clamp(z,t.tj*TS,t.tj*TS+TS)-z)<r)PNT.add(t)};
+  LAND.painted=()=>{const t=PNT.values().next().value;if(!t)return false;PNT.delete(t);if(t.key===undefined)return true;const g=LAND.g,K=t.G.attributes.mk,a=K.array;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=(t.ti*TC+i)*CELL,z=(t.tj*TC+j)*CELL,q=g.at(x,z),path=looks(g.n,q,x,z,1)[0],rock=t.k[k*4+1]/255;t.k[k*4]=a[k*4]=path*255;t.k[k*4+3]=(1-smooth(.15,.5,path))*(1-smooth(.25,.6,rock))*smooth(LIQ+.35,LIQ+.9,t.h[k])*(q.r<25.5||q.vd<-6?0:mown(q))*255}
+    for(let e=0;e<4;e++)for(let i=0;i<N;i++)a[(N*N+e*N+i)*4]=a[(e===0?i:e===1?TC*N+i:e===2?i*N:i*N+TC)*4];K.needsUpdate=true;
+    const oi=mod(t.ti,WN)*TC,oj=mod(t.tj,WN)*TC,D=LAND.D.k,S=LAND.S.k;for(let j=0;j<TC;j++)for(let i=0;i<TC;i++)for(let c=0;c<4;c++)D[((oj+j)*GN+oi+i)*4+c]=S[(j*TC+i)*4+c]=t.k[(j*N+i)*4+c];if(LAND.live)LAND.R.copyTextureToTexture({x:oi,y:oj},LAND.X.k,TXK.value);return true};
+  // the shape of the land has changed: build the tiles there again at once, and the light model too
+  LAND.redo=(x,z,r)=>{if(LAND.todo)while(!LAND.todo.next().done);LAND.todo=null;for(const t of LAND.T)if(t&&t.key!==undefined&&dst2(clamp(x,t.ti*TS,t.ti*TS+TS)-x,clamp(z,t.tj*TS,t.tj*TS+TS)-z)<r){LAND.off&&LAND.off(t);for(const _ of make(t.ti,t.tj,1));}LQ1=null;
+    for(const m of LAND.far.children){const p=m.geometry.attributes.position,a=p.array;let c=0;for(let i=0;i<a.length;i+=3)if(Math.abs(a[i]-x)<r&&Math.abs(a[i+2]-z)<r){a[i+1]=LAND.g.at(a[i],a[i+2]).h-1.4;c=1}if(c)p.needsUpdate=true}};
   // the whole world as one light model
   function far(mat){const g=LAND.g,n=g.n,F=FARC,W=FARN,HF=new Float32Array((W+3)**2),L=new Uint8Array((W+1)**2*3),O=W/2*F,G=new THREE.Group(),Q=25,ix=[];for(let j=-1;j<=W+1;j++)for(let i=-1;i<=W+1;i++){const x=i*F-O,z=j*F-O,q=g.at(x,z);HF[(j+1)*(W+3)+i+1]=q.h;if(i>=0&&j>=0&&i<=W&&j<=W){const l=looks(n,q,x,z,1),k=(j*(W+1)+i)*3;L[k]=l[0]*160;L[k+2]=l[2]*255}}
     for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const a=j*(Q+1)+i,b=a+Q+1;ix.push(a,b,a+1,a+1,b,b+1)}const I=new THREE.BufferAttribute(new Uint16Array(ix),1);
     for(let J=0;J+Q<=W;J+=Q)for(let I0=0;I0+Q<=W;I0+=Q){if(Math.hypot((I0+Q/2)*F-O,(J+Q/2)*F-O)>O*1.06)continue;const v=(Q+1)**2,P=new Float32Array(v*3),M=new Int16Array(v*4),C=new Uint8Array(v*3),K=new Uint8Array(v*4);for(let j=0;j<=Q;j++)for(let i=0;i<=Q;i++){const k=j*(Q+1)+i,a=I0+i,b=J+j,c=(b+1)*(W+3)+a+1,h=HF[c];let nx=HF[c-1]-HF[c+1],nz=HF[c-W-3]-HF[c+W+3];const l=1/Math.hypot(nx,2*F,nz),ny=2*F*l,ao=clamp(.5+(h-(HF[c-1]+HF[c+1]+HF[c-W-3]+HF[c+W+3])/4)*.03,.34,.62)*255;
-        P[k*3]=a*F-O;P[k*3+1]=h-1.4;P[k*3+2]=b*F-O;M[k*4]=nx*l*32767;M[k*4+1]=ny*32767;M[k*4+2]=nz*l*32767;C[k*3]=C[k*3+1]=ao;C[k*3+2]=ao*.98;const s=(b*(W+1)+a)*3;K[k*4]=L[s];K[k*4+1]=(1-smooth(.66,.88,ny))*255;K[k*4+2]=L[s+2]}
+        P[k*3]=a*F-O;P[k*3+1]=h-1.4;P[k*3+2]=b*F-O;M[k*4]=nx*l*32767;M[k*4+1]=ny*32767;M[k*4+2]=nz*l*32767;C[k*3]=C[k*3+1]=ao;C[k*3+2]=ao*.98;const s=(b*(W+1)+a)*3;K[k*4]=L[s];K[k*4+1]=(1-smooth(.66,.88,ny))*255;K[k*4+2]=L[s+2];K[k*4+3]=255}
       const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.BufferAttribute(P,3));B.setAttribute('normal',new THREE.BufferAttribute(M,4,true));B.setAttribute('color',new THREE.BufferAttribute(C,3,true));B.setAttribute('mk',new THREE.BufferAttribute(K,4,true));B.setIndex(I);const m=new THREE.Mesh(B,mat);m.receiveShadow=false;m.matrixAutoUpdate=false;m.userData.keep=true;G.add(m)}
     LAND.FH=HF;LAND.FL=L;G.userData.keep=true;return G}}
 
@@ -122,7 +138,9 @@ const looks=(n,q,x,z,ny)=>{const r=q.r;return[Math.max(q.td<9?smooth(3.6,1.5,q.t
 // lamps that always stay, sorted by tile. A tile's own crystals and mushrooms are in its list "wl". DIM: tiles whose light has to be poured again
 const LAMPS=new Map(),DIM=new Set();
 const lampOf=(x,y,z,r,c,k)=>{c=c.isColor?c:col(c);return{x,y,z,r,k,a:c.r,b:c.g,c:c.b}};
-function glowAt(x,y,z,r,c,k=1){const L=lampOf(x,y,z,r,c,k);for(let j=Math.floor((z-r)/TS);j<=Math.floor((z+r)/TS);j++)for(let i=Math.floor((x-r)/TS);i<=Math.floor((x+r)/TS);i++){const q=tkey(i,j),l=LAMPS.get(q);l?l.push(L):LAMPS.set(q,[L]);if(LAND.live)DIM.add(q)}}
+function glowAt(x,y,z,r,c,k=1){const L=lampOf(x,y,z,r,c,k);for(let j=Math.floor((z-r)/TS);j<=Math.floor((z+r)/TS);j++)for(let i=Math.floor((x-r)/TS);i<=Math.floor((x+r)/TS);i++){const q=tkey(i,j),l=LAMPS.get(q);l?l.push(L):LAMPS.set(q,[L]);if(LAND.live)DIM.add(q)}return L}
+// take a light away again
+function glowOff(L){LAMPS.forEach((l,q)=>{const i=l.indexOf(L);if(i>=0){l.splice(i,1);if(LAND.live)DIM.add(q)}})}
 const GLS=new Float32Array(GLB*GLB*5),NONE=[];
 function glowTile(t){GLS.fill(0);const s=TS/GLB,X=t.ti*TS,Z=t.tj*TS,pour=L=>{const u=(L.x-X)/s-.5,v=(L.z-Z)/s-.5,R=L.r/s;if(u<-R||v<-R||u>GLB-1+R||v>GLB-1+R)return;for(let j=Math.max(0,Math.ceil(v-R));j<=Math.min(GLB-1,v+R);j++)for(let i=Math.max(0,Math.ceil(u-R));i<=Math.min(GLB-1,u+R);i++){const d2=((i-u)**2+(j-v)**2)/(R*R);if(d2>=1)continue;const w=(1-d2)**2/(1+d2*5)*L.k,o=(j*GLB+i)*5;GLS[o]+=L.a*w;GLS[o+1]+=L.b*w;GLS[o+2]+=L.c*w;GLS[o+3]+=w;GLS[o+4]+=L.y*w}};
   (LAMPS.get(t.key)||NONE).forEach(pour);for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=LAND.T[slotOf(t.ti+i,t.tj+j)];if(q&&q.wl&&q.key===tkey(t.ti+i,t.tj+j))q.wl.forEach(pour)}
