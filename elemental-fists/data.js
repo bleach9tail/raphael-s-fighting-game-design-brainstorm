@@ -127,7 +127,7 @@ const SPIRITS = {tiger:['Strength','more damage','muscle-up','#ff9a5a'],bear:['H
 const RULES = {
   saddle:150, bigChance:.10,
   cap:(lvl,reb,bags=0)=>Math.round(40*lvl*(1+.5*reb)*(1+.1*bags)), // every bag you buy raises the limit by 10%
-  chain:n=>1+.06*Math.min(10,n), // hits in a row get stronger, up to 60%
+  chain:n=>1+.05*Math.min(10,n)+.01*Math.min(25,Math.max(0,n-10)), // hits in a row get stronger, fast up to 50%, then slowly up to 75%
   levelCost:l=>20+12*l,
   rebirthLevel:r=>10*(r+1),
   bossXp:n=>60+40*n,

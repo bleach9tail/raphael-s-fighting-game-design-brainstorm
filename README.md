@@ -10,10 +10,19 @@ A 3D fighting game. Train your fists, beat giant mythical bosses with punches, w
 - Your home is a small village where the creatures you tamed live
 - 5 elements: water, fire, lightning, wind and nature, each with its own moves
 - 6 kinds of weapons with their own stats, upgrades and an element on the blade
+- Glide with a cloth wing, ride columns of wind up to floating islands and find the treasure there
+- Race your own ghost on four tracks per world, each with a hidden shortcut
+- The Trial: round after round in a circle of light that gets smaller. Take the prize, or risk it for a bigger one
+- Perfect timing, long combos and a choice of one of three gifts at every level
+- Fire spreads through dry grass. Water puts it out
 - Tame a boss after you beat it. Some join you at full size, and you can saddle and ride those
 - Works with a PS5 or Xbox controller, or with mouse and keyboard
 
 ![The great gates in the mountains of the four worlds](pictures/mountain-gates.jpg)
+
+![Gliding to a floating island](pictures/glider.jpg)
+
+![A race against your own ghost](pictures/ghost-race.jpg)
 
 ![The cities of the four worlds](pictures/four-cities.jpg)
 

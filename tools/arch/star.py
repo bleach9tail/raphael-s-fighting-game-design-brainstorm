@@ -28,3 +28,7 @@ def fountain():return elf.fountain().add(halo(.9,2.9,.3,5,.045))
 def greathall():return elf.greathall().add(halo(1.7,23.5,.2,6,.08).at(5.9,0,9.2),halo(1.7,23.5,-.2,6,.08).at(-5.9,0,9.2))
 def spire(R=4.2,H=36,n=8):return elf.spire(R,H,n,21).add(halo(R*1.35,H+15.5,.2,10,.2),halo(R*.95,H+20.5,-.28,8,.15))
 def keep():return elf.keep().add(halo(8.6,33.5,.16,14,.3),halo(5.6,39,-.22,10,.22),halo(3.2,49,.25,8,.14))
+# ---- pieces for your own kingdom ----
+cwall,bed=elf.cwall,elf.bed
+def wtower():return elf.wtower().add(halo(2.5,16.4,.2,8,.1))
+def wgate():return elf.wgate().add(halo(2.5,16.4,.2,8,.1).at(4.6),halo(2.5,16.4,-.2,8,.1).at(-4.6))

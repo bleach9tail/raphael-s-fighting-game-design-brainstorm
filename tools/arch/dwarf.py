@@ -134,3 +134,19 @@ def board():
     o.add(slab(3.7,.4,.8,.05,None,TRIM,0,2.7),slab(2.6,.4,.6,.1,None,GOLD,0,3.1));
     for i in range(6):o.add(box(.46,.55,.03,.005,TRIM,1).at(-.75+(i%3)*.75,.85+.74*(i//3),.115))
     return o
+# ---- pieces for your own kingdom ----
+def cwall(L=8,H=4.4,t=1.6):# giant blocks, a molten band and stepped teeth on top
+    o=K(box(L,3.4,t+1.3,.02,STONE,0,-2.6),box(L,.26,t+1.45,.02,TRIM,0,.8),box(L,H-1.0,t,.02,STONE,0,1.0));f=K(lava(L,H-.62,.24,t/2+.02),zig(L-.02,1.35,.5,t/2,6,GOLD,1,.09))
+    for x in(-L/4,L/4):f.add(K(slab(1.05,H-1.05,.75,.12,None,TRIM,0,1.0)).at(x=x,z=t/2),K(slot(.34,1.5,0)).at(x=x,y=2.0,z=t/2+.30))
+    f.add(K(slot(.42,1.5,0)).at(x=0,y=2.1,z=t/2-.0));o.add(f,f.at(a=pi),box(L,.4,t+.6,.03,TRIM,0,H-.2))
+    for s in(1,-1):
+        for i in range(4):x=-L/2+2*(i+.5);o.add(box(1.1,.95,.42,.04,STONE,0,H+.2).at(x=x,z=s*(t/2+.08)),box(.6,.3,.44,.03,TRIM,0,H+1.15).at(x=x,z=s*(t/2+.08)))
+        o.add(box(L,.4,.3,.03,TRIM,0,H+.2).at(z=s*(t/2+.08)))
+    return o
+def wtower():t,y,w=sqtower(4.1,7.6,.1,2,1.4);return K(t,four(K(door(1.2,2.1,2)).at(z=2.13,y=.2),(0,)),slab(w*.8,.5,w*.8,.1,None,TRIM,0,y),beacon(y+.4,1.5))
+def wgate(W=5.2):
+    o=Kit();T=wtower();o.add(T.at(x=4.5),T.at(x=-4.5));y=5.0
+    for i,(w,d) in enumerate(((6.4,3.0),(5.0,2.6),(3.6,2.2),(2.2,1.8))):o.add(slab(w,.95,d,.07,None,TRIM if i%2==0 else STONE,0,y));y+=.95
+    for s in(1,-1):e=K(frame(W-.4,3.1,1.9,.55,.4,0,1.15),frame(W-1.0,3.0,1.65,.1,.46,1,1.2,GOLD),zig(5.4,5.25,.42,1.5),lava(4.0,6.28,.28,1.31));o.add(e.at(a=0 if s>0 else pi));o.add(K(slab(1.2,.8,2.3,0,(.95,2.1),STONE,0,4.25)).at(x=s*2.45))
+    return o.add(beacon(y,1.1))
+def bed():return K(slab(4.7,1.3,4.7,.1,None,STONE,0,-.85),slab(4.9,.2,4.9,.02,None,TRIM,0,.34),four(K(lava(3.6,.1,.18,2.33))),slab(.8,1.,.8,.1,None,TRIM,0,.4),beacon(1.4,.5))

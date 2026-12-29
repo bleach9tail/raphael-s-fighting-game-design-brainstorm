@@ -120,7 +120,7 @@ const learn=n=>{const q=nodeCost(n);if(q===null||S.items.crystal<q)return false;
 // the cards of the Power up page
 const cardLv=c=>c.ks.reduce((a,k)=>a+rank(k),0),cardMax=c=>c.ks.reduce((a,k)=>a+NODE[k].max,0),cardNext=c=>{const k=c.ks.find(k=>rank(k)<NODE[k].max);return k?NODE[k]:null},cardOpen=c=>c.tree==='body'||c.id===c.tree+'.q'||rank(c.tree+'.a')>0,cardCan=c=>{const n=cardNext(c);return !!n&&cardOpen(c)&&S.items.crystal>=nodeCost(n)};
 const cardText=c=>{const n=cardNext(c);if(!cardOpen(c))return `First learn ${POWERS[c.tree+'.q'].n}.`;if(!n)return c.pw?POWERS[c.pw].d:'You have learned everything here.';return n.d3&&rank(n.key)===2?n.d3:n.d};
-const powMul=p=>1+.2*rank(p+'+'),powCd=p=>POWERS[p].cd*(1-.06*rank(p+'+'))*(1-Math.min(.4,ST('cdr'))),powEn=p=>Math.round(POWERS[p].en*(1-ST('encost')));
+const powMul=p=>1+.2*rank(p+'+'),powCd=p=>POWERS[p].cd*(1-.06*rank(p+'+'))*(1-Math.min(.4,ST('cdr'))),powEn=p=>Math.round(POWERS[p].en*(1-ST('encost'))*(1-.06*GK('tide')));
 // how many cards you could upgrade right now, for the number on the Power up button
 const skillReady=()=>{let k=0;for(const t in CARDS)if(t==='body'||rank(t+'.a'))for(const c of CARDS[t])if(cardCan(c))k++;return k};
 // spends all crystals sensibly: new powers for empty buttons first, then the cheapest steps, mostly of the element you use

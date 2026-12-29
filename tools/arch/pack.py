@@ -3,13 +3,18 @@ import warnings;warnings.simplefilter('ignore')
 import sys,importlib,bpy,json,struct,gzip,os,time,numpy as np
 from kit import finish,K,LQ,INLAY
 name=sys.argv[1];st=importlib.import_module(name);DST=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../elemental-fists/assets/')
-PIECES='cot longhouse towerhouse watch pavil fountain gate balus lamp greathall spire keep bridge stairs stall forge board'.split();only=sys.argv[2].split(',') if len(sys.argv)>2 else PIECES
+PIECES='cot longhouse towerhouse watch pavil fountain gate balus lamp greathall spire keep bridge stairs stall forge board cwall wtower wgate bed'.split();only=sys.argv[2].split(',') if len(sys.argv)>2 else PIECES
 def bake(P,N,I,dist,samples=20):
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;me=bpy.data.meshes.new('a');me.from_pydata((P*[1,1,-1])[:,[0,2,1]].tolist(),[],I.tolist());me.polygons.foreach_set('use_smooth',[True]*len(I));me.normals_split_custom_set_from_vertices((N*[1,1,-1])[:,[0,2,1]].tolist())
     o=bpy.data.objects.new('a',me);sc.collection.objects.link(o);c=me.color_attributes.new('ao','FLOAT_COLOR','POINT');me.color_attributes.active_color=c;m=bpy.data.materials.new('m');m.use_nodes=True;me.materials.append(m)
     bpy.ops.mesh.primitive_plane_add(size=600);sc.render.engine='CYCLES';sc.cycles.samples=samples;w=bpy.data.worlds.new('w');sc.world=w;w.light_settings.distance=dist;bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o;sc.render.bake.target='VERTEX_COLORS';sc.render.bake.margin=0
     bpy.ops.object.bake(type='AO');a=np.empty(len(P)*4,np.float32);c.data.foreach_get('color',a);return a.reshape(-1,4)[:,0]
 head={};blob=[];off=0;t0=time.time()
+if len(sys.argv)>2:# only some pieces: the others stay as they are in the file
+    import base64
+    raw=gzip.decompress(base64.b64decode(open(DST+'a_'+name+'.json','rb').read().strip(b'"')));k=struct.unpack('<I',raw[:4])[0];old=json.loads(raw[4:4+k]);B=raw[4+k:];E=sorted(q['o'] for q in old.values())+[len(B)]
+    for n,q in old.items():
+        if n not in only:b=B[q['o']:E[E.index(q['o'])+1]];head[n]={**q,'o':off};blob.append(b);off+=len(b)
 for n in PIECES:
     if n not in only:continue
     LQ[0]=0;d=finish(K(getattr(st,n)()));P,N,U,M,I=d['P'],d['N'],d['U'],d['M'],d['I'];big=n in('spire','keep','greathall');ao=bake(P+N*.02,N,I,9 if big else 3.);# points on the edge of something hidden borrow the light of their neighbours

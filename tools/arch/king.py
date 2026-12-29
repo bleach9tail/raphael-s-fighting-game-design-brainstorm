@@ -46,3 +46,12 @@ def keep(foot=26):# five rings of white walls, each higher than the last, and a 
     t,y=elf.tower([(4.2,9,10),(3.5,9,10)],y,10,door=None,win=lambda W,H:(W*.4,H*.5,H*.2,H*.18));o.add(t,crown(3.5,y+.5,16,1.2));y+=.5
     for k in range(6):o.add(buttress(4.1,27+11,5.9,27+4.5,.42,1).at(a=(k+.5)/6*TAU))
     t,y=elf.tower([(2.3,6.5,8)],y,8,door=None);o.add(t,balcony(2.3,y,.8,12),arcade(2.1,y+.1,3.,8,col=.13,t=.25),crystal(y+.8,.9),ring(2.1,y+3.,CORN(.3,.4)),cone(2.35,y+3.4,13,24,.4,rib=8),finial(y+16,1.7));return o
+# ---- pieces for your own kingdom ----
+def _teeth(o,L,y,z):
+    o.add(box(L,.42,.34,.03,STONE,0,y).at(z=z),box(L,.1,.42,.02,TRIM,0,y+.42).at(z=z))
+    for i in range(5):o.add(box(.92,.78,.36,.05,STONE,0,y+.5).at(x=-L/2+L/5*(i+.5),z=z),box(1.02,.12,.46,.03,TRIM,1,y+1.26).at(x=-L/2+L/5*(i+.5),z=z))
+elf.top_=_teeth
+cwall,wgate,bed=elf.cwall,elf.wgate,elf.bed
+def wtower():
+    o=Kit();o.add(lathe([(2.9,-3),(2.7,.3),(2.35,1.),(2.2,1.3)],36,STONE,0,30,uR=2.2));t,y=elf.tower([(2.1,6.4,8)],.4,8,door=0);o.add(t,crown(2.0,y+.4,14));y+=.4;o.add(arcade(1.45,y,2.5,8,col=.12,t=.25),crystal(y+.5,.55),ring(1.45,y+2.4,CORN(.2,.3)),_bell(1.75,y+2.7,5.6,8),finial(y+8.1,.8));return o
+elf.wtower=wtower

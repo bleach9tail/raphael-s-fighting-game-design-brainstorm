@@ -96,6 +96,7 @@ function buildWorld(scene,w,S,pmrem,at){FLD=[.8,.06,0,.8][w];
     if(w!==1)for(let k=0;k<(s>14?4:2);k++){const q=rnd(TAU),d=rnd(.12,.62)*s,e=rnd(.2,.42)*(s>14?1.15:.8),v=k%3;G.updateMatrix();IT[v].push({o:isles[isles.length-1],y,M:TRS(Math.cos(q)*d,.04*s,Math.sin(q)*d,0,q*3,0,e).premultiply(G.matrix)})}
     if(i%5===3){const R=new THREE.Mesh(NAT.ruin0,rm[0]);R.userData.keep=true;R.scale.setScalar(s*1.05);R.position.y=-.02*s;G.add(R)}
     if(i%2===0){const drop=y+6-(H(x,z)),f=new THREE.Mesh(fallGeo(s*.3,Math.min(drop,46),1.6,1),fm);f.position.set(0,.03*s,s*.93);f.renderOrder=3;f.castShadow=false;G.add(f)}}
+  W.isle={im,bark,canopy,rm};
   // the trees of all islands are drawn together
   const IM=IT.map((l,v)=>l.length?[['f',bark],['g',canopy]].map(([k,m])=>{const I=new THREE.InstancedMesh(NAT['giant'+v+k],m,l.length);I.frustumCulled=false;I.castShadow=I.receiveShadow=false;I.userData.keep=true;I.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(I);return I}):[]);
   // falls down the ring of cliffs into the pools below
@@ -121,10 +122,10 @@ function buildWorld(scene,w,S,pmrem,at){FLD=[.8,.06,0,.8][w];
   if(w===0||w===3)field(root,NAT.shroom1,{n:Math.round(150*q1),size:46,seed:20,dens:[.03,0,1],patchy:[.17,.55,.75],s:[.8,2.2],mat:plantMat({key:'shr',paint:1,cap:1,rough:.45,a:0xffffff,b:T.glow[0],c:T.glow[1]}),bend:0});
   if(w>1)field(root,NAT.crystal2,{n:Math.round(90*q1),size:60,seed:22,dens:[0,.8,0],patchy:[.12,.5,.7],s:[.12,.5],mat:plantMat({key:'cry',paint:1,lum:1.1,a:0xffffff,b:T.crystal[0],c:T.glow[1],rough:.1}),bend:0});
   // ---- the wild takes its places: on the tiles that are here now, and on every new one ----
-  W.trek=treksOf(w);W.off=(x,z)=>w!==1&&dst2(x-WONDER.x,z-WONDER.z)<70||W.trek.some(p=>trekAt(p,x,z));const WILD=W.wild=wild({W,w,root,kinds});
+  W.trek=treksOf(w);W.race=racesOf(w);W.off=(x,z)=>w!==1&&dst2(x-WONDER.x,z-WONDER.z)<70||W.trek.some(p=>trekAt(p,x,z))||raceAt(W.race,x,z);const WILD=W.wild=wild({W,w,root,kinds});
   // ---- sun shafts under the old trees, drifting lights ----
   if(w!==1){const o=[],K=kinds.filter(k=>k.tree<3);for(let j=-4;j<4;j++)for(let i=-4;i<4;i++)WILD.scatter(K,i,j,o);root.add(shafts(o.filter((_,i)=>i%2===0).slice(0,PHONE?14:34).map(([,x,z])=>[x+rnd(-9,9),H(x,z)-1,z+rnd(-9,9),rnd(2.5,6.5),rnd(24,36)]),T.sunC,[.26,0,.12,.2][w]))}root.add(motes(w));
-  buildCamp({root,W,w,S,gl});buildTowns({root,W,w,S});W.root=root;buildTreks({root,W,w,S,rm,cg});
+  buildCamp({root,W,w,S,gl});buildTowns({root,W,w,S});W.root=root;buildTreks({root,W,w,S,rm,cg});buildSky({root,W,w,...W.isle});buildRaces({root,W,w});
   for(const t of LAND.T)if(t)for(const _ of LAND.on(t));glowDone();
   W.thin=()=>{root.traverse(o=>{if(o.userData.fn)o.geometry.instanceCount=o.userData.fn*QUAL.dens|0;if(o.userData.mist)o.visible=QUAL.mist>0})};
   // is there room at this spot, on ground you can walk on?

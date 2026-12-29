@@ -127,3 +127,35 @@ def board():# notices from the hunters
     o.add(K(wall(2.5,1.15,2.15,.1,.62,None,.16,0,0,m=TRIM,n=10)).at(0,2.05,.08),box(2.2,1.5,.09,.03,WOOD,0,.75),keel(2.5,.7,3.1,.8,.3,rows=8,nz=4,ribs=1,up=.2))
     for i in range(6):o.add(box(.42,.52,.02,.005,TRIM,1).at(-.72+(i%3)*.72,.86+.68*(i//3),.055))
     return o
+# ---- pieces for your own kingdom: city walls that line up, a round tower for their corners, a gatehouse and a garden bed ----
+def cwall(L=8,H=4.4,t=1.5,n=2,rail_=True):# a stretch of city wall: blind arches below, a band of light, a walk on top
+    o=Kit();w=L/n;o.add(box(L,3.2,t+.55,.02,STONE,0,-2.6),box(L,.2,t+.7,.02,TRIM,0,.55));f=Kit()
+    for i in range(n):
+        x=-L/2+w*(i+.5);ys=1.15;h=1.25;p=wall(w,H-.75,w*.62,ys,h,None,.28,0,.0,back=False).at(x,.75,t/2);f.add(p)
+        f.add(K(sweep(p3(full(w*.62,ys,h,None,10)),CYM(.2,.13),lod=1),sweep(p3(full(w*.62+.3,ys,h+.2,None,10)),ROLL(.05,.06,3),m=GOLD,lod=2)).at(x,.75,t/2));P=np.array([[[x-w*.33,.75,t/2-.26],[x+w*.33,.75,t/2-.26]],[[x-w*.33,.75+ys+h,t/2-.26],[x+w*.33,.75+ys+h,t/2-.26]]]);f.append(grid(P,P[:,:,:2].copy(),STONE,0))
+        f.add(window(.34,.75,.42,None,0,.05,.09,0,GLASS,1,False).at(x,1.35,t/2-.2))
+    for x in np.linspace(-L/2,L/2,n+1)[:-1]+w*0:f.add(box(.5,H-.7,.34,.05,TRIM,0,.7).at(x=x+.25*(x==-L/2)*0+0,z=t/2+.02) if x>-L/2+.1 else None)
+    P=np.array([[[-L/2,H-.62,t/2+.02],[L/2,H-.62,t/2+.02]],[[-L/2,H-.28,t/2+.02],[L/2,H-.28,t/2+.02]]]);f.append(grid(P,P[:,:,:2].copy(),INLAY,0))
+    c=CORN(.42,.5);f.append(grid(np.array([[[s*L/2,H-.25+b,t/2+a] for s in(-1,1)] for a,b in c]),np.array([[[s*L/2,v] for s in(-1,1)] for v in clen(c)]),TRIM,0,30))
+    o.add(f,f.at(a=pi));o.add(box(L,.12,t+.7,.01,TRIM,0,H+.13))
+    for s in(1,-1):top_(o,L,H+.25,s*(t/2+.22))
+    return o
+def top_(o,L,y,z):# lace between small posts, and a drop of light on every other one
+    m=5;w=L/m;o.add(box(L,.12,.3,.02,TRIM,0,y).at(z=z),box(L,.13,.34,.03,TRIM,0,y+.86).at(z=z))
+    for i in range(m):o.add(wall(w,.76,w*.66,.26,.36,None,.16,m=TRIM,n=6,lod=0).at(-L/2+w*(i+.5),y+.12,z+.08))
+    for i in range(m):
+        x=-L/2+w*(i+.5);o.add(K(lathe([(.17,0),(.17,.9),(.24,1.),(.1,1.25),(0,1.62)],6,TRIM if i%2 else GOLD,1,25)).at(x-w/2 if i else -L/2+.0,y+.1,z))
+def wtower():# where two walls meet
+    o=Kit();o.add(lathe([(2.75,-3),(2.6,.3),(2.3,.6),(2.15,.7)],36,STONE,0,30,uR=2.2));t,y=tower([(2.05,5.4,8)],.5,8,door=0);o.add(t,balcony(2.05,y,.75,16));y+=.1;o.add(arcade(1.75,y,2.7,8,col=.11,t=.24),crystal(y+.6,.6),lathe([(.5,y),(.42,y+.3),(.16,y+.45),(0,y+.5)],12,GOLD,1),ring(1.75,y+2.6,CORN(.22,.32)),bell(2.05,y+2.85,6.2,8,tip=.5,rows=20,eave=.3),finial(y+8.8,.9));return o
+def wgate(W=5.2):# a gate between two wall towers. The walls join on at x = 6 and -6
+    o=Kit();T=wtower();o.add(T.at(x=4.6),T.at(x=-4.6));w,ys,h=W,3.0,2.5;Z=.95
+    for s in(1,-1):
+        g=K(wall(6.2,7.0,w,ys,h,None,Z,back=False,rev=TRIM),sweep(p3(full(w,ys,h,None,16)),CYM(.42,.3),lod=0),sweep(p3(full(w+.62,ys,h+.42,None,16)),ROLL(.09,.12,4),m=GOLD,lod=1)).at(z=Z);P=np.array([[[-3.1,6.05,Z+.03],[3.1,6.05,Z+.03]],[[-3.1,6.4,Z+.03],[3.1,6.4,Z+.03]]]);g.append(grid(P,P[:,:,:2].copy(),INLAY,0));o.add(g.at(a=0 if s>0 else pi))
+    o.add(box(6.4,.4,2.9,.1,TRIM,0,6.95));q=Kit()
+    for s in(1,-1):top_(q,5.6,7.35,s*1.2)
+    o.add(q,keel(3.0,5.4,8.7,2.6,.4,rows=12,nz=8,ribs=3,up=.5).at(a=pi/2),crystal(4.35,.42));
+    for x in(-2.3,2.3):
+        for z in(-1,1):o.add(column(1.4,.13).at(x,7.35,z*.95))
+    return o
+def bed():# a round garden bed with a light in the middle. What grows in it is planted by the game
+    return K(lathe([(2.55,-.8),(2.55,.32),(2.62,.4),(2.62,.52),(2.3,.52),(2.26,.4),(0,.4)],40,TRIM,0,34),ring(2.55,.12,BAND(.03,.16),40,INLAY,1),lathe([(.42,.3),(.36,.7),(.2,.86),(.24,1.2),(.46,1.42),(.46,1.5),(0,1.46)],14,TRIM,0,34),crystal(1.46,.44),leafring(2.6,.5,26,.3,.1))
