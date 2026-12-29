@@ -12,7 +12,7 @@ const SND=(()=>{
     const x=await decode(b,c);if(!LOWMEM||x.numberOfChannels<2)return x;
     const m=ac.createBuffer(1,x.length,x.sampleRate),o=m.getChannelData(0),p=x.getChannelData(0),q=x.getChannelData(1);for(let i=0;i<o.length;i++)o[i]=(p[i]+q[i])*.5;return m}
   const ramp=(g,v,s)=>{const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,s/3)};
-  const vol=s=>ramp(musBus,muted||noMusic?0:.72*duck*(low?.4:1),s);
+  const vol=s=>ramp(musBus,muted||noMusic?0:.72*duck*(low?.4:1)*(now?now.p>1?.4:.6:1),s);
   // Call from a click: browsers only allow sound after one.
   function start(w=0){
     if(ac){ac.resume();return}
@@ -25,7 +25,7 @@ const SND=(()=>{
     Promise.all([get('sfx.json','json'),get('sfx.mp3','arrayBuffer').then(unpack)]).then(([m,b])=>{
       // mp3 decoders add a different short silence in each browser: a click placed at 0.1 s shows how much
       const d=b.getChannelData(0),e=Math.min(d.length,b.sampleRate*.4|0);let p=0,q=0;for(let i=0;i<e;i++){const v=Math.abs(d[i]);if(v>p){p=v;q=i}}
-      shift=q/b.sampleRate-.1;map=m;fx=b}).catch(()=>{}).then(()=>hold('walk',w)).catch(()=>{}).then(()=>{if(!LOWMEM)hold('battle',w).catch(()=>{});['get','win','lose'].forEach(cue)});
+      shift=q/b.sampleRate-.1;map=m;fx=b}).catch(()=>{}).then(()=>hold('walk',w)).catch(()=>{}).then(()=>{if(!LOWMEM)hold('battle',w).catch(()=>{});['get','win','lose'].forEach(cue);voices()});
   }
   // Which speaker? Windows often picks a plugged-in PS5 controller (it has a headphone socket), and then the TV stays silent.
   // So the game never plays into a controller by itself. In Settings a player can choose any other speaker.
@@ -48,7 +48,17 @@ const SND=(()=>{
   function howl(r=1,v=.3){if(!ac||muted||ac.state!=='running')return;const t=ac.currentTime,out=ac.createGain(),lp=ac.createBiquadFilter(),ec=ac.createDelay(1),fb=ac.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(1700,t+.7);lp.frequency.linearRampToValueAtTime(600,t+2.3);out.gain.value=v;ec.delayTime.value=.31;fb.gain.value=.34;lp.connect(out).connect(fxBus);lp.connect(ec);ec.connect(fb).connect(ec);fb.connect(out);
     for(const [m,a,d] of[[1,1,0],[2,.3,0],[3,.12,0],[1.012,.5,.05],[1.26,.4,.34]]){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain(),s=t+d,f=205*r*m;o.type='sine';o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.95,s+.5);o.frequency.setValueAtTime(f*1.95,s+1.35);o.frequency.exponentialRampToValueAtTime(f*1.18,s+2.15);l.frequency.value=5.2;lg.gain.setValueAtTime(0,s);lg.gain.linearRampToValueAtTime(f*.035,s+1);l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(a,s+.28);g.gain.setValueAtTime(a,s+1.3);g.gain.exponentialRampToValueAtTime(.0001,s+2.2);o.connect(g).connect(lp);o.start(s);l.start(s);o.stop(s+2.3);l.stop(s+2.3)}
     setTimeout(()=>{out.disconnect();fb.disconnect()},4500)}
-  function mute(all,music){muted=!!all;noMusic=!!music;if(ac){fxBus.gain.value=muted?0:.9;vol(.2)}}
+  function mute(all,music){muted=!!all;noMusic=!!music;if(ac){fxBus.gain.value=muted?0:.9;if(muted)hush();vol(.2)}}
+  // ---- voices: voice.mp3 holds every line (voice.json: where it is, how long, the words). One person talks at a time and the storyteller goes first. ----
+  let vb=null,vm=null,vs=0,now=null,noVoice=false,subT=0;const heard={},vgap={};
+  function voices(){if(vm||LOWMEM)return;vm={};Promise.all([get('voice.json','json'),get('voice.mp3','arrayBuffer').then(b=>decode(b,new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000)))]).then(([m,b])=>{const d=b.getChannelData(0);let p=0,q=0;for(let i=0;i<9600;i++){const v=Math.abs(d[i]);if(v>p){p=v;q=i}}vs=q/24000-.1;vm=m;vb=b}).catch(()=>{})}
+  const hush=(s=.12)=>{if(!now)return;const o=now;now=null;clearTimeout(subT);sub('');ramp(o.q,0,s);try{o.s.stop(ac.currentTime+s*2)}catch(e){}vol(.6)},sub=t=>{const u=document.getElementById('sub');if(u){u.textContent=t;u.style.opacity=t?1:0}};
+  // id 'b0_3' is one line, 'win*' any line that starts so (another one than last time). p: 0 villagers, 1 storyteller, 2 important. Says how long it takes, or 0.
+  function speak(id,p=1,wait=0,v=1){if(!vb||muted||noVoice||!ac||ac.state!=='running')return 0;const t=ac.currentTime;
+    if(id.endsWith('*')){const k=id.slice(0,-1),l=Object.keys(vm).filter(i=>i.startsWith(k)&&/^\d+$/.test(i.slice(k.length)));if(p<2&&t<(vgap[k]||0))return 0;if(l.length>1&&heard[k])l.splice(l.indexOf(heard[k]),1);id=l[Math.random()*l.length|0];if(!id)return 0;heard[k]=id;vgap[k]=t+12}
+    const m=vm[id];if(!m||now&&now.p>=p&&p<2)return 0;hush();const s=ac.createBufferSource(),q=ac.createGain(),me={p,s,q,id};s.buffer=vb;q.gain.value=v*1.25;s.connect(q).connect(mast);s.start(t+wait,Math.max(0,m[0]+vs),m[1]);now=me;
+    s.onended=()=>{if(now===me){now=null;sub('');vol(1.2)}};subT=setTimeout(()=>{if(now===me){sub(m[2]);vol(.3)}},wait*1000);return wait+m[1]}
+  const voice=on=>{noVoice=!on;if(!on)hush()};
   // One world's music is kept at a time (with little memory: one piece).
   function hold(k,w){
     if(!ac)return Promise.reject();for(const o in held)if(held[o].w!==w||LOWMEM&&o!==k)delete held[o];
@@ -69,5 +79,5 @@ const SND=(()=>{
     const k=(war?'battle':'walk')+w;if(k!==want){want=k;if(!war&&song&&song.k==='battle')drop(1.4);begin(war?'battle':'walk',w)}
     if(song&&song.b&&Math.abs(song.h-heat)>.01){song.h=heat;ramp(song.b,heat,1.2)}
   }
-  return{start,play,tone,howl,mute,music,sting,speaker,volume,get outs(){return outs},get to(){return to},get ac(){return ac},get ready(){return !!fx},get song(){return song},get held(){return held},get bus(){return[fxBus,musBus]}}
+  return{speak,voice,hush,get now(){return now},get lines(){return vb&&vm},start,play,tone,howl,mute,music,sting,speaker,volume,get outs(){return outs},get to(){return to},get ac(){return ac},get ready(){return !!fx},get song(){return song},get held(){return held},get bus(){return[fxBus,musBus]}}
 })();

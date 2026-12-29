@@ -9,7 +9,7 @@ V={'n':({'bm_george':.6,'am_fenrir':.4},.86,.93,'bass=g=4:f=130,'+HALL),
    't':({'am_puck':.7,'bm_fable':.3},1.04,1.0,''),
    'a':({'af_heart':1},1.0,1.0,''),
    'b':({'am_michael':.7,'bm_daniel':.3},1.0,.97,''),
-   'c':({'af_bella':.5,'af_kore':.5},1.05,1.14,''),
+   'c':({'am_puck':.6,'am_echo':.4},1.08,1.08,''),
    'd':({'bm_fable':.5,'bm_lewis':.5},.86,.96,''),
    'e':({'bf_emma':.7,'bf_isabella':.3},1.0,1.0,'')}
 def lines():
@@ -45,11 +45,12 @@ def record(kit,out,only):
         subprocess.run(['ffmpeg','-y','-v','error','-i',f'{out}/{i}.raw.wav','-af',','.join(f),'-ac','1',f'{out}/{i}.wav'],check=True);os.remove(f'{out}/{i}.raw.wav')
 def pack(work,assets):
     import wave
-    P={};at=0;L=[];gap=.12
+    # a click at 0.1 s: every browser adds its own bit of silence, and the game measures it with this click
+    click=bytearray(int(.5*24000)*2);click[4800:4804]=b'\xff\x6f\xff\x6f';P={};at=.5;L=[bytes(click)];gap=.12
     for i,v,t in lines():
-        w=wave.open(f'{work}/{i}.wav');d=w.getnframes()/w.getframerate();P[i]=[round(at,3),round(d,3)];L.append(w.readframes(w.getnframes())+b'\0\0'*int(gap*24000));at+=len(L[-1])/2/24000
+        w=wave.open(f'{work}/{i}.wav');d=w.getnframes()/w.getframerate();P[i]=[round(at,3),round(d,3),re.sub(r'\[([^\]]+)\]\([^)]+\)',r'\1',t)];L.append(w.readframes(w.getnframes())+b'\0\0'*int(gap*24000));at+=len(L[-1])/2/24000
     o=wave.open(work+'/all.wav','wb');o.setnchannels(1);o.setsampwidth(2);o.setframerate(24000);o.writeframes(b''.join(L));o.close()
     subprocess.run(['ffmpeg','-y','-v','error','-i',work+'/all.wav','-c:a','libmp3lame','-b:a','48k','-ac','1',assets+'/voice.mp3'],check=True)
-    json.dump(P,open(assets+'/voice.json','w'),separators=(',',':'));print(len(P),'lines,',round(at),'seconds,',os.path.getsize(assets+'/voice.mp3')//1024,'KB')
+    json.dump(P,open(assets+'/voice.json','w'),ensure_ascii=False,separators=(',',':'));print(len(P),'lines,',round(at),'seconds,',os.path.getsize(assets+'/voice.mp3')//1024,'KB')
 if sys.argv[1]=='pack':pack(sys.argv[2],sys.argv[3])
 else:record(sys.argv[1],sys.argv[2],set(sys.argv[3].split(',')) if len(sys.argv)>3 else None)

@@ -47,7 +47,7 @@ b1_18|n|Balaur. The ground shakes when it wakes.
 b1_19|n|Talos. A giant of bronze who never sleeps.
 b1_20|n|Cerberus. Three heads. One gate. Nobody passes.
 b1_21|n|The Phoenix. It falls, and it rises again.
-b1_22|n|Typhon. The father of all monsters.
+b1_22|n|[Typhon](Tie-fon). The father of all monsters.
 b1_23|n|Surtr. His sword will burn the world.
 b1_24|n|Fafnir. Lord of Emberfall. He sleeps on a mountain of gold.
 b2_0|n|Ratatoskr. The fastest messenger of the great tree.
@@ -75,7 +75,7 @@ b2_21|n|Garm. The hound at the end of the road.
 b2_22|n|Hrimthurs. The giant who builds with mountains.
 b2_23|n|Nidhogg. It chews on the roots of the world.
 b2_24|n|Fenrir. Lord of Frosthollow. No chain could ever hold him.
-b3_0|n|Raiju. The beast inside the lightning.
+b3_0|n|[Raiju](Rye-joo). The beast inside the lightning.
 b3_1|n|The Gargoyle King. Stone by day. Not today.
 b3_2|n|The Nue. A strange cry in the dark clouds.
 b3_3|n|Anzu. The thief of the storm.

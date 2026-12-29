@@ -18,6 +18,7 @@ A 3D fighting game. Train your fists, beat giant mythical bosses with punches, w
 - Perfect timing, long combos and a choice of one of three gifts at every level
 - Fire spreads through dry grass. Water puts it out
 - Tame a boss after you beat it. Some join you at full size, and you can saddle and ride those
+- A storyteller announces every one of the 100 bosses, and the people in the villages talk to you
 - Works with a PS5 or Xbox controller, or with mouse and keyboard
 
 ![A kingdom you built yourself, one in each world](pictures/kingdoms.jpg)
