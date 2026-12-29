@@ -4,7 +4,7 @@ const SND=(()=>{
   const WALK=[74.482744,80,50.90907,67.826077],WAR=[69.565215,71.351338,72,74.285714],n=(k,c)=>Array.from({length:c},(_,i)=>k+i);
   const GROUP={swing:n('swing',3),kswing:n('kswing',2),punch:n('punch',4),kick:n('kick',2),step:n('step',2),growl:n('growl',2),water:['water0'],fire:n('fire',2),bolt:n('bolt',2),wind:n('wind',2),root:n('root',2)},GAP={root:.09,step:.1,wind:.07,slam:.09,bolt3:.12};
   const phone=(!window.DESK&&matchMedia('(pointer:coarse)').matches);
-  let ac,fx,map,shift=0,fxBus,musBus,muted=false,noMusic=false,duck=1,low=false,mast,outs=[],to='',choice='',loud=1,seenT=0,lastC=-1,stuck=0,want='',song=null,seq=0,rest=0,restT=0;const last={},prev={},held={},cues={};
+  let ac,fx,map,shift=0,fxBus,musBus,muted=false,noMusic=false,duck=1,low=false,mast,outs=[],to='',choice='',loud=1,seenT=0,lastC=-1,stuck=0,live=0,want='',song=null,seq=0,rest=0,restT=0;const last={},prev={},held={},cues={};
   const get=(u,k)=>grab(u,k),decode=(b,c=ac)=>new Promise((y,no)=>c.decodeAudioData(b,y,no));
   // Unpacked music is big, so phones unpack it at a lower rate, and phones with little memory in mono too.
   async function unpack(b){
@@ -39,9 +39,9 @@ const SND=(()=>{
   // every two seconds: is the sound really running? If Windows stopped it (a cable, a call, sleep), wake it up again.
   function alive(){const n=performance.now();if(n-seenT<2000||document.hidden)return;seenT=n;if(ac.state!=='running'){ac.resume().catch(()=>{});return}if(ac.currentTime===lastC){if(++stuck===2&&ac.setSinkId)ac.setSinkId({type:'none'}).then(route,()=>{})}else stuck=0;lastC=ac.currentTime}
   function play(name,v=1,r=1){
-    if(!fx||muted||ac.state!=='running')return;const t=ac.currentTime;if(t-(last[name]??-9)<(GAP[name]||.04))return;last[name]=t;
+    if(!fx||muted||ac.state!=='running'||live>=40)return;const t=ac.currentTime;if(t-(last[name]??-9)<(GAP[name]||.04))return;last[name]=t;
     let k=name;const g=GROUP[name];if(g){let i=Math.random()*g.length|0;if(g.length>1&&i===prev[name])i=(i+1)%g.length;prev[name]=i;k=g[i]}
-    const m=map[k];if(!m)return;const s=ac.createBufferSource(),q=ac.createGain();s.buffer=fx;s.playbackRate.value=r*(.95+Math.random()*.1);q.gain.value=v;s.connect(q).connect(fxBus);s.start(t,Math.max(0,m[0]+shift),m[1]+.03);
+    const m=map[k];if(!m)return;const s=ac.createBufferSource(),q=ac.createGain();s.buffer=fx;s.playbackRate.value=r*(.95+Math.random()*.1);q.gain.value=v;s.connect(q).connect(fxBus);s.start(t,Math.max(0,m[0]+shift),m[1]+.03);/* never more than 40 sounds at once */live++;s.onended=()=>{live--;q.disconnect()};
   }
   function tone(f,d=.35,v=.1){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(fxBus);o.start();o.stop(t+d)}
   // a long wolf's howl that climbs, hangs in the air and falls, with an echo from the hills
