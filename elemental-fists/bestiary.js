@@ -19,7 +19,7 @@ const BODY={
   cow:{ar:'bull',k:2.6,R:1.8,det:'fur'},pig:{ar:'bull',k:2.6,R:1.8,det:'fur'},deer:{ar:'horse',k:2.2,R:1.5,det:'fur'},moose:{ar:'horse',k:2.4,R:1.7,det:'fur'},horsew:{ar:'horse',k:2.4,R:1.6,det:'fur'},rabbit:{ar:'wolf',k:2.1,R:1.5,det:'fur',leap:1},
   lizard:{ar:'rex',k:3.1,R:1.9,det:'scale'},predator:{ar:'rex',k:2.9,R:1.9,det:'wart',leap:1},rex:{ar:'rex',k:3.1,R:1.9,det:'wart'},turtle:{ar:'rex',k:2.6,R:2.2,det:'wart'},
   wyvern:{ar:'dragon',k:2.9,R:2,det:'scale',wings:1},euro:{ar:'dragon',k:2.6,R:2,det:'scale',wings:1},drake:{ar:'dragon',k:3,R:2.1,det:'scale',wings:1},falcias:{ar:'dragon',k:2.3,R:2.1,det:'scale',wings:1},demon:{ar:'dragon',k:2.6,R:1.9,det:'wart',wings:1},
-  falcon:{ar:'eagle',k:2.3,R:1.5,seat:[0,.95,.27],det:'fur',wings:1,fowl:1,leap:1},eagle:{ar:'eagle',k:2.1,R:1.6,det:'fur',bird:1,leap:1},phoenix:{ar:'eagle',k:2.4,R:1.6,det:'fur',bird:1,leap:1},quetz:{ar:'eagle',k:2.9,R:1.7,det:'fur',bird:1,leap:1},levi:{ar:'eagle',k:2.9,R:1.8,det:'wart',bird:1,leap:1},spaced:{ar:'eagle',k:2.8,R:1.6,det:'scale',bird:1,leap:1},
+  falcon:{ar:'eagle',k:2.3,R:1.5,seat:[0,1.005,.27],det:'fur',wings:1,fowl:1,leap:1},eagle:{ar:'eagle',k:2.1,R:1.6,det:'fur',bird:1,leap:1},phoenix:{ar:'eagle',k:2.4,R:1.6,det:'fur',bird:1,leap:1},quetz:{ar:'eagle',k:2.9,R:1.7,det:'fur',bird:1,leap:1},levi:{ar:'eagle',k:2.9,R:1.8,det:'wart',bird:1,leap:1},spaced:{ar:'eagle',k:2.8,R:1.6,det:'scale',bird:1,leap:1},
   snake:{ar:'snake',k:2.6,R:1.8,det:'scale'},spider:{ar:'spider',k:2.9,R:1.9,det:'wart',leap:1},scorpion:{ar:'spider',k:3,R:1.9,det:'plate'},crab:{ar:'spider',k:2.4,R:2,det:'plate',leap:1},
   troll:{ar:'giant',k:2.7,R:1.7,det:'wart'},ogre:{ar:'giant',k:2.8,R:1.7,det:'wart'},lava:{ar:'giant',k:2.8,R:1.8,det:'plate'},ice:{ar:'giant',k:2.8,R:1.8,det:'plate'},brute:{ar:'giant',k:2.7,R:1.7,det:'fur'},skel:{ar:'giant',k:2.7,R:1.4,det:'plate'},lord:{ar:'giant',k:2.8,R:1.4,det:'plate'},mino:{ar:'giant',k:2.8,R:1.6,det:'fur'},forest:{ar:'giant',k:2.8,R:1.8,det:'wart'},tree:{ar:'giant',k:3,R:1.5,det:'wart'}};
 // hair length (l) and where it grows longer: chest, tail, front half (front), a crest (back), kept on the legs (leg)
@@ -309,7 +309,7 @@ function beast(d,fine=true){
     die(){dead=c.dead=true;b.play('hurt');c.lay={nx:-.5,ny:0,sx:-.1,k:1.5}},ash:[col(C.c[0]),col(C.c[1]),col(C.c[2])],
     // k: 0 whole, 1 gone. w: where the wind blows to
     dust(k,w,hot){const ws=ws0(),R=Math.max(c.R*1.25,c.H*.62)*ws,A=DU.dzA.value,l=.5/R/Math.hypot(w.x,.45,w.z);DU.dzC.value.set(g.position.x,g.position.y+fly*ws+c.H*.45*ws,g.position.z);A.set(-w.x*l,-.45*l,-w.z*l,k<=0?0:k);DU.dzK.value.copy(hot);const s=k<.5;if(s!==shade){shade=s;b.held.forEach(h=>h.o.castShadow=s)}},
-    dispose(){all.forEach(q=>q.dispose());mats.forEach(q=>q.dispose())}};
+    dispose(){all.forEach(q=>q.dispose());mats.forEach(q=>q.dispose());seatO.traverse(o=>{if(o.isMesh&&o.userData.own){o.geometry.dispose();o.material.dispose()}})}};
   const DU={dzA:{value:new THREE.Vector4(0,0,0,0)},dzC:{value:new THREE.Vector3()},dzK:{value:new THREE.Color()}},dep=dustDepth(DU);let shade=true;
   for(const q of mats){q.userData.dust=DU;if(!Object.prototype.hasOwnProperty.call(q,'onBeforeCompile')&&!q.isShaderMaterial){q.onBeforeCompile=s=>nearCut(s,q);q.customProgramCacheKey=()=>'dz'}}
   for(const x of all)for(const s of x.skins)s.M.customDepthMaterial=dep;for(const x of all)for(const s of x.wear||[])s.customDepthMaterial=dep;
